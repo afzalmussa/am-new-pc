@@ -4,6 +4,7 @@ using AMNewPC.Core.Apps;
 using AMNewPC.Core.Backup;
 using System.IO;
 using AMNewPC.Core.Configuration;
+using AMNewPC.Core.Devices;
 using AMNewPC.Core.Extras;
 using AMNewPC.Core.Logging;
 using AMNewPC.Core.Programs;
@@ -13,6 +14,7 @@ using AMNewPC.ViewModels;
 using AMNewPC.Views;
 using AMNewPC.Windows.Apps;
 using AMNewPC.Windows.Backup;
+using AMNewPC.Windows.Devices;
 using AMNewPC.Windows.Extras;
 using AMNewPC.Windows.Platform;
 
@@ -64,6 +66,7 @@ public partial class App : Application
 
         // Everything here only reads from this PC. The backup writer only writes to the chosen drive.
         var extras = new WindowsExtraLocations(new WindowsRegistryReader(), _log);
+        var devices = new DeviceReader(new WindowsRegistryReader(), _log);
         var backup = new BackupViewModel(
             new BackupServices(
                 new WindowsFolderSource(_log),
@@ -71,7 +74,8 @@ public partial class App : Application
                 new WindowsDriveList(_log),
                 new InstalledProgramReader(new WindowsRegistryReader(), _log),
                 new BackupWriter(_log, options.DryRun),
-                new ExtrasFinder(extras, new FolderScanner(_log), _log, Path.Combine(AppPaths.DataRoot, "Bookmarks to copy"))),
+                new ExtrasFinder(extras, new FolderScanner(_log), _log, Path.Combine(AppPaths.DataRoot, "Bookmarks to copy")),
+                devices),
             new BackupEnvironment(Environment.MachineName, Environment.UserName, Environment.ProcessPath, TimeProvider.System),
             dialogs,
             shell,
@@ -108,7 +112,14 @@ public partial class App : Application
             Environment.MachineName,
             options.DryRun);
 
-        var viewModel = new MainViewModel(_log, shell, options, backup, unpack, apps);
+        // Set up my PC only reads, and opens Windows Settings pages when the person clicks.
+        var setup = new SetupViewModel(
+            new SetupServices(new WindowsDriveList(_log), new BackupFinder(_log), devices, new WindowsDeviceProblems(_log)),
+            shell,
+            _log,
+            Environment.MachineName);
+
+        var viewModel = new MainViewModel(_log, shell, options, backup, unpack, apps, setup);
         var window = new MainWindow { DataContext = viewModel };
         MainWindow = window;
         window.Closing += (_, args) =>
@@ -186,6 +197,15 @@ public partial class App : Application
             catch (Exception ex)
             {
                 _log.Error("Couldn't get the Pick your apps screen ready.", ex);
+            }
+
+            try
+            {
+                await setup.LoadAsync();
+            }
+            catch (Exception ex)
+            {
+                _log.Error("Couldn't get the Set up my PC screen ready.", ex);
             }
         };
         window.Show();

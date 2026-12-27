@@ -103,6 +103,20 @@ These are built into the code, not just the screens.
 
 **Not in phase 4.** One-click reinstall of all the old PC's programs (the Pro feature). It needs winget to search for programs by name, which can pick the wrong thing, and it belongs with licensing in phase 6. Microsoft Store apps aren't on the list yet.
 
+## Phase 5: Set up my PC
+
+**Noted in the backup.** The backup's details file now has `printers` (name, driver name, shared or not) and `bluetoothDevices` (names). Older backups don't have them, and the screen says nothing rather than "none" for those. The Back up screen mentions that they're noted.
+
+**Where they come from.** All read-only, from places a normal account can read. Printers: `HKLM\SYSTEM\CurrentControlSet\Control\Print\Printers` (Windows' own PDF, XPS, OneNote and fax printers left out) and `HKCU\Printers\Connections` for shared printers. Bluetooth: the `Name` value under `HKLM\SYSTEM\CurrentControlSet\Services\BTHPORT\Parameters\Devices`. The PC's maker and model, or for a PC someone built, the motherboard's maker: `HKLM\HARDWARE\DESCRIPTION\System\BIOS`, ignoring placeholders such as "To Be Filled By O.E.M.". Pairing keys are never read.
+
+**Drivers.** `Win32_PnPEntity` with a non-zero `ConfigManagerErrorCode` (through System.Management), the same list Device Manager marks. Code 22 (turned off on purpose) is left out. The advice is always the same order: Windows Update, then Optional updates, then the maker's own site or app. The screen warns against driver download sites and driver updater programs, and the app never links to one.
+
+**Makers' sites.** `MakerHelp` has a short list of PC makers (Dell, HP, Lenovo, ASUS, Acer, MSI, Gigabyte, ASRock, Microsoft) and printer makers (HP, Canon, Epson, Brother), each with its own https site and support app. An unknown maker gets general advice and no link, rather than a guess. Acer, MSI, Gigabyte and ASRock link to their home pages, because their support page addresses couldn't be checked from here.
+
+**Doesn't change settings.** The buttons open Windows Settings pages from a fixed list (`ms-settings:printers`, `bluetooth`, `windowsupdate`, `windowsupdate-optionalupdates`). The person adds printers and pairs devices themselves. Adding printers automatically would mean installing drivers, which needs administrator permission and can pick the wrong driver.
+
+**Checklist.** A fixed list of things to do on a new PC. The ticks are only for the person and aren't saved.
+
 ## Open questions
 
 - Store apps (from the Microsoft Store) aren't in the programs list yet. Phase 4 can read them through winget.

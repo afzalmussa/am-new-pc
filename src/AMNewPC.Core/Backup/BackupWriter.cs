@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using AMNewPC.Core.Configuration;
+using AMNewPC.Core.Devices;
 using AMNewPC.Core.Files;
 using AMNewPC.Core.Logging;
 using AMNewPC.Core.Programs;
@@ -15,7 +16,9 @@ public sealed record BackupRequest(
     string PcName,
     string UserName,
     DateTimeOffset When,
-    string? AppPath = null);
+    string? AppPath = null,
+    IReadOnlyList<SavedPrinter>? Printers = null,
+    IReadOnlyList<string>? BluetoothDevices = null);
 
 public enum BackupStage
 {
@@ -246,6 +249,8 @@ public sealed class BackupWriter(IAppLog log, bool dryRun) : IBackupWriter
             Folders = request.Folders.Select(f => new ManifestFolder(f.Folder.Kind, f.Folder.Name, f.Folder.Path)).ToList(),
             Files = files,
             Programs = request.Programs,
+            Printers = request.Printers,
+            BluetoothDevices = request.BluetoothDevices,
         };
         File.WriteAllText(Path.Combine(destination, BackupManifest.FileName), manifest.ToJson(), new UTF8Encoding(false));
         File.WriteAllText(Path.Combine(destination, ProgramListPage.FileName), ProgramListPage.Build(request.Programs, request.PcName, request.When), new UTF8Encoding(false));

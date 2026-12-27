@@ -8,7 +8,7 @@ AM New PC helps you move to a new Windows PC. It copies your files onto a USB dr
 
 It's made by [AM Software](https://www.amsoftware.uk), a small computer repair business.
 
-> AM New PC is being built in stages. This version can back up an old PC, including email files, the wallpaper, game saves and bookmarks, unpack the backup onto a new one, and install your apps on it. Help with printers, Bluetooth and drivers comes in a later version.
+> AM New PC is being built in stages. This version can back up an old PC, including email files, the wallpaper, game saves and bookmarks, unpack the backup onto a new one, install your apps on it, and help you set up printers, Bluetooth devices and drivers.
 
 ## What it does now
 
@@ -18,6 +18,7 @@ It's made by [AM Software](https://www.amsoftware.uk), a small computer repair b
 - **Lists your programs.** Programs can't be copied like files, so a list of them is saved with the backup as a page you can open and print on any PC.
 - **Unpacks onto the new PC.** Your Desktop goes back to the new PC's Desktop, Documents to Documents, and so on. Every file is checked against the fingerprint taken on the old PC. If a different file already has the same name, the copy gets "(from old PC)" added to its name instead of replacing it. Files that are already there are left alone, so unpacking twice is harmless.
 - **Installs your apps.** Pick your apps lists over 40 popular free apps, such as browsers, VLC, Zoom, LibreOffice and Steam. The ones that were on your old PC are ticked for you. They're installed one after the other, straight from each maker, using winget, Windows' own installer.
+- **Helps set up the rest.** Set up my PC lists the old PC's printers and Bluetooth devices with how to add each one, shows any part of the new PC that needs a driver, points you to Windows Update and the PC maker's own site, and ends with a checklist. It opens the right page of Windows Settings, and never changes settings itself.
 - **Works as a backup on its own.** You don't need a new PC to use it. The backup is a normal folder, so you can open your files from any PC.
 
 ## Is it safe to use?

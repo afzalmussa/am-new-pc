@@ -10,4 +10,9 @@
     <ProjectReference Include="..\AMNewPC.Core\AMNewPC.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Reads which parts of the PC need a driver, the same list Device Manager shows. -->
+    <PackageReference Include="System.Management" Version="10.0.16" />
+  </ItemGroup>
+
 </Project>

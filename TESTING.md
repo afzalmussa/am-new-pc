@@ -75,3 +75,19 @@ Use the new PC (or second account) from the 0.2 checks, connected to the interne
 11. **No backup.** Unplug the drive and click **Look again**. Nothing is ticked and the text says how to get the old PC's apps ticked.
 12. **Log.** **View log** shows each winget command's output and exit code.
 
+## Version 0.5 (phase 5): Set up my PC
+
+On the old PC, have at least one printer added and one Bluetooth device paired. Make a new backup with this version.
+
+1. **Noted.** On the Back up screen, the programs line says how many printers and Bluetooth devices are noted.
+2. **Printers listed.** On the new PC, open **Set up my PC**. It names the old PC, and lists its printers. Microsoft Print to PDF, XPS and OneNote aren't listed.
+3. **Printer help.** A Canon, Epson, HP or Brother printer's line names the maker's app. A shared printer (`\\PC\Printer`) says to switch that computer on.
+4. **Already here.** Add one of the printers on the new PC and click **Look again**. It now says "Already set up on this PC" in green.
+5. **Bluetooth listed.** The old PC's Bluetooth devices are listed by name.
+6. **Buttons.** **Add printers**, **Add Bluetooth device**, **Windows Update** and **Optional updates** each open the right page of Settings.
+7. **Drivers.** If Device Manager shows a yellow mark on anything, that part is listed with what it needs. Otherwise the screen says every part has what it needs.
+8. **Maker.** The Drivers box names the PC's maker and model (or the motherboard on a PC someone built). **Maker's support website** opens the maker's site in the browser. Check it opens a real page for Dell, HP, Lenovo, ASUS, Acer, MSI, Gigabyte or ASRock if you have one to hand.
+9. **Older backup.** With a 0.4 backup plugged in, printers and Bluetooth show nothing, rather than "none".
+10. **No backup.** Unplug the drive and click **Look again**. The text says to plug in the drive, and the Drivers box and checklist still show.
+11. **Checklist.** Each line can be ticked and unticked.
+

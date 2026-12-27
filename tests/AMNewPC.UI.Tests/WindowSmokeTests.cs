@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using AMNewPC.Core.Configuration;
+using AMNewPC.Core.Devices;
 using AMNewPC.Core.Unpack;
 using AMNewPC.ViewModels;
 using AMNewPC.Views;
@@ -44,14 +45,14 @@ public class WindowSmokeTests
             await unpack.LoadAsync();
             var (apps, _, _, _) = Samples.Apps();
             await apps.LoadAsync();
-            var window = new MainWindow { DataContext = new MainViewModel(new MemoryLog(), new FakeShell(), AppOptions.Default, backup, unpack, apps) };
+            var window = new MainWindow { DataContext = new MainViewModel(new MemoryLog(), new FakeShell(), AppOptions.Default, backup, unpack, apps, Samples.Setup().Model) };
             var content = (FrameworkElement)window.Content;
             content.Measure(new Size(1040, 760));
             content.Arrange(new Rect(0, 0, 1040, 760));
             content.UpdateLayout();
 
             // A window that isn't on screen has no template of its own, so search from its content.
-            Assert.Equal(["Back up this PC", "Unpack on this PC", "Pick your apps"], FindAll<TabItem>(content).Select(t => t.Header?.ToString()));
+            Assert.Equal(["Back up this PC", "Unpack on this PC", "Pick your apps", "Set up my PC"], FindAll<TabItem>(content).Select(t => t.Header?.ToString()));
             Assert.Contains(FindAll<CheckBox>(content), c => c.IsChecked == true);
             Assert.Contains(FindAll<RadioButton>(content), r => r.IsChecked == true);
         });
@@ -108,6 +109,27 @@ public class WindowSmokeTests
             await apps.LoadAsync();
             Layout();
             Assert.Contains(FindAll<Button>(view), b => (b.Content as string) == "Get App Installer");
+        });
+    }
+
+    [Fact]
+    public async Task Setup_screen_loads()
+    {
+        await WpfHost.RunAsync(async () =>
+        {
+            var backup = Samples.OldPcBackup("OLD-PC");
+            var manifest = backup.Manifest with { Printers = [new SavedPrinter("HP OfficeJet Pro 9010", "HP OfficeJet Pro 9010 series PCL-3", false)], BluetoothDevices = ["Jo's earbuds"] };
+            var devices = new FakeDevices { PcMaker = new PcMaker("Dell Inc.", "Inspiron 16", null, null) };
+            var (setup, _) = Samples.Setup(new FakeFinder(backup with { Manifest = manifest }), devices, new FakeProblems(new DeviceProblem("Fingerprint reader", 28)));
+            var view = new SetupView { DataContext = setup };
+            await setup.LoadAsync();
+            view.Measure(new Size(1040, 760));
+            view.Arrange(new Rect(0, 0, 1040, 760));
+            view.UpdateLayout();
+
+            Assert.Contains(FindAll<TextBlock>(view), t => t.Text == "Jo's earbuds");
+            Assert.Contains(FindAll<TextBlock>(view), t => t.Text == "Fingerprint reader");
+            Assert.Contains(FindAll<Button>(view), b => (b.Content as string) == "Maker's support website" && b.Visibility == Visibility.Visible);
         });
     }
 
