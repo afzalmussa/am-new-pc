@@ -37,6 +37,11 @@ public sealed partial class FolderChoiceViewModel : ObservableObject
         get
         {
             var parts = new List<string>();
+            if (BackupText.ExtraNote(Folder.Kind) is { Length: > 0 } extra)
+            {
+                parts.Add(extra);
+            }
+
             if (Folder.InOneDrive)
             {
                 parts.Add(BackupText.OneDriveNote);

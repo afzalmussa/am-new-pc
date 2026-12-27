@@ -69,6 +69,22 @@ These are built into the code, not just the screens.
 
 **Not in phase 2.** Undoing an unpack. Every file it adds is named in the log, and nothing is replaced, so there's nothing that needs putting back, but an undo button could remove the added files later if customers want it.
 
+## Phase 3: Email, wallpaper, game saves and bookmarks
+
+**Listed like folders.** Each extra is a `FolderScan` with its own `FolderKind`, shown under the personal folders on the Back up screen with a line saying what it is. So the extras are copied, checked, listed in the details file and unpacked by the same code as the folders. Older backups simply don't have them.
+
+**Email.** Outlook `.pst` files from `Documents\Outlook Files` and `%LocalAppData%\Microsoft\Outlook`. `.ost` files are left out: they're Outlook's copy of what's online and are made again when the account is added. Outlook holds its files open, so the note asks the person to close Outlook first, and an open file is listed as a problem in the usual way. On the new PC they go into `Documents\Outlook Files`, and the next steps say how to open them in Outlook.
+
+**Wallpaper.** The file Windows is set to use (`HKCU\Control Panel\Desktop\Wallpaper`). A wallpaper from inside the Windows folder came with Windows, so it's left out, as are a plain colour and a slideshow. If the picture has since been moved or deleted, Windows' own copy (`Themes\TranscodedWallpaper`) is used, with its file type worked out from its first bytes. It unpacks into `Pictures\Wallpaper from old PC`. The app doesn't change the new PC's wallpaper itself; the next steps say how.
+
+**Game saves.** `Saved Games` and `Documents\My Games`, kept as two folders inside Game saves and unpacked back to the same two places on the new PC. A part with nowhere to go is listed as a problem rather than put somewhere games won't look.
+
+**Not copied twice.** Some extras live inside Documents or Pictures. If that folder is ticked too, those files are taken out of the extra (`ScanOverlap`), and they still come back to the same place through the folder.
+
+**Bookmarks.** Read from Edge's and Chrome's `Bookmarks` files (every profile, named from `Local State`) and from Firefox's newest daily bookmark backup (`.jsonlz4`, unpacked by a small LZ4 reader in Core). Saved as bookmarks HTML files, the layout every browser can import, with a guide, in `%LocalAppData%\AMSoftware\NewPC\Bookmarks to copy`. That folder is the app's own and is cleared each time. Only web addresses are kept: browser settings pages and `javascript:` links are left out, and everything written to the file is HTML-encoded. The browsers' files are read while the browsers are open, with sharing allowed, and never changed. They unpack into `Documents\Bookmarks from old PC`. Signing in to the browser is still the first suggestion, because it brings passwords back too.
+
+**Not in phase 3.** Setting the wallpaper or importing bookmarks automatically on the new PC. Both would change settings in another program, so for now the person does it with the steps shown.
+
 ## Open questions
 
 - Store apps (from the Microsoft Store) aren't in the programs list yet. Phase 4 can read them through winget.

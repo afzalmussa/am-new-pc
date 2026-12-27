@@ -1,4 +1,5 @@
 using AMNewPC.Core.Backup;
+using AMNewPC.Core.Extras;
 using AMNewPC.Core.Files;
 using AMNewPC.Core.Logging;
 
@@ -20,24 +21,62 @@ public sealed class UnpackPlanner(IAppLog log) : IUnpackPlanner
     public const string RenameSuffix = "from old PC";
 
     /// <summary>Matches each of the backup's folders to the same folder on this PC.</summary>
-    public static IReadOnlyList<FolderDestination> Destinations(FoundBackup backup, IReadOnlyList<SourceFolder> here) =>
-        backup.Manifest.Folders
-            .Select(f => here.FirstOrDefault(h => h.Kind == f.Kind) is { } match
-                ? new FolderDestination(f, match.Path, match.InOneDrive)
-                : new FolderDestination(f, null, false))
-            .ToList();
+    /// <param name="extras">Where this PC keeps the extras, such as its Saved Games folder.</param>
+    public static IReadOnlyList<FolderDestination> Destinations(FoundBackup backup, IReadOnlyList<SourceFolder> here, ExtraLocations? extras = null) =>
+        backup.Manifest.Folders.Select(f => Destination(f, here, extras)).ToList();
+
+    private static FolderDestination Destination(ManifestFolder folder, IReadOnlyList<SourceFolder> here, ExtraLocations? extras)
+    {
+        var documents = here.FirstOrDefault(h => h.Kind == FolderKind.Documents);
+        var pictures = here.FirstOrDefault(h => h.Kind == FolderKind.Pictures);
+        switch (folder.Kind)
+        {
+            case FolderKind.Email:
+                return Inside(folder, documents, "Outlook Files");
+            case FolderKind.Wallpaper:
+                return Inside(folder, pictures, WallpaperFolderName);
+            case FolderKind.Bookmarks:
+                return Inside(folder, documents, BookmarksFolderName);
+            case FolderKind.GameSaves:
+                var parts = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                if (extras?.SavedGames is { Length: > 0 } savedGames)
+                {
+                    parts[ExtrasFinder.SavedGamesPart] = savedGames;
+                }
+
+                if (documents is not null)
+                {
+                    parts[ExtrasFinder.MyGamesPart] = Path.Combine(documents.Path, ExtrasFinder.MyGamesPart);
+                }
+
+                // A part with nowhere to go isn't unpacked, rather than landing somewhere games won't look.
+                return parts.Count == 0
+                    ? new FolderDestination(folder, null, false)
+                    : new FolderDestination(folder, parts.Values.First(), false, parts);
+            default:
+                return here.FirstOrDefault(h => h.Kind == folder.Kind) is { } match
+                    ? new FolderDestination(folder, match.Path, match.InOneDrive)
+                    : new FolderDestination(folder, null, false);
+        }
+    }
+
+    private static FolderDestination Inside(ManifestFolder folder, SourceFolder? parent, string name) =>
+        parent is null ? new FolderDestination(folder, null, false) : new FolderDestination(folder, Path.Combine(parent.Path, name), parent.InOneDrive);
+
+    public const string WallpaperFolderName = "Wallpaper from old PC";
+    public const string BookmarksFolderName = "Bookmarks from old PC";
 
     public UnpackPlan Plan(FoundBackup backup, IReadOnlyList<FolderDestination> chosen, CancellationToken cancellationToken = default)
     {
         var items = new List<UnpackItem>();
         var problems = new List<FileProblem>();
         var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var destinations = chosen.Where(d => d.TargetPath is not null).ToDictionary(d => d.Folder.Name, d => d.TargetPath!, StringComparer.OrdinalIgnoreCase);
+        var destinations = chosen.Where(d => d.TargetPath is not null).ToDictionary(d => d.Folder.Name, StringComparer.OrdinalIgnoreCase);
 
         foreach (var file in backup.Manifest.Files)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (!destinations.TryGetValue(file.Folder, out var targetFolder))
+            if (!destinations.TryGetValue(file.Folder, out var destination))
             {
                 continue;
             }
@@ -58,7 +97,12 @@ public sealed class UnpackPlanner(IAppLog log) : IUnpackPlanner
                 continue;
             }
 
-            var target = Path.Combine(targetFolder, relative);
+            if (TargetFor(destination, relative) is not { } target)
+            {
+                problems.Add(new FileProblem(file.Folder, file.Path, UnpackText.ProblemNoFolderHere));
+                continue;
+            }
+
             var action = UnpackAction.Copy;
             if (File.Exists(target) || Directory.Exists(target) || taken.Contains(target))
             {
@@ -81,6 +125,24 @@ public sealed class UnpackPlanner(IAppLog log) : IUnpackPlanner
         log.Info($"Unpack plan for {backup.Folder}: {plan.ToCopy.Count()} files to copy ({plan.BytesToCopy} bytes), {plan.Renamed} renamed, " +
                  $"{plan.AlreadyThere} already here, {problems.Count} problems.");
         return plan;
+    }
+
+    /// <summary>Where a file goes. For a folder in parts, the first folder in its path says which part.</summary>
+    private static string? TargetFor(FolderDestination destination, string relative)
+    {
+        if (destination.PartTargets is not { } parts)
+        {
+            return Path.Combine(destination.TargetPath!, relative);
+        }
+
+        var split = relative.IndexOf(Path.DirectorySeparatorChar);
+        if (split > 0 && parts.TryGetValue(relative[..split], out var partFolder))
+        {
+            return Path.Combine(partFolder, relative[(split + 1)..]);
+        }
+
+        // Its part has nowhere to go on this PC.
+        return null;
     }
 
     /// <summary>"letter.docx" becomes "letter (from old PC).docx", then "letter (from old PC 2).docx" and so on.</summary>

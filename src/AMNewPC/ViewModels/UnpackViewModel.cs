@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.IO;
 using AMNewPC.Core.Backup;
+using AMNewPC.Core.Extras;
 using AMNewPC.Core.Logging;
 using AMNewPC.Core.Platform;
 using AMNewPC.Core.Programs;
@@ -18,7 +19,8 @@ public sealed record UnpackServices(
     IFolderSource FoldersHere,
     IUnpackPlanner Planner,
     IUnpackWriter Writer,
-    IFreeSpace FreeSpace);
+    IFreeSpace FreeSpace,
+    IExtraLocations ExtrasHere);
 
 public enum UnpackScreen
 {
@@ -36,6 +38,7 @@ public sealed partial class UnpackViewModel : ObservableObject
     private readonly IShell _shell;
     private readonly IAppLog _log;
     private IReadOnlyList<SourceFolder> _foldersHere = [];
+    private ExtraLocations? _extrasHere;
     private CancellationTokenSource? _stop;
     private int _planVersion;
 
@@ -128,7 +131,8 @@ public sealed partial class UnpackViewModel : ObservableObject
 
     public bool HasRenamed => Renamed.Count > 0;
 
-    public string NextSteps => UnpackText.NextSteps;
+    [ObservableProperty]
+    private string _nextSteps = UnpackText.NextSteps;
 
     /// <summary>Looks for backups on every drive that's plugged in.</summary>
     public async Task LoadAsync()
@@ -148,6 +152,7 @@ public sealed partial class UnpackViewModel : ObservableObject
                 var roots = _services.Drives.GetDrives().Select(d => d.Root).ToList();
                 return (_services.Finder.Find(roots), _services.FoldersHere.GetFolders());
             });
+            _extrasHere = await Task.Run(_services.ExtrasHere.Get);
         }
         catch (Exception ex)
         {
@@ -191,7 +196,7 @@ public sealed partial class UnpackViewModel : ObservableObject
 
         SelectedBackup = choice;
         Folders.Clear();
-        foreach (var destination in UnpackPlanner.Destinations(choice.Backup, _foldersHere))
+        foreach (var destination in UnpackPlanner.Destinations(choice.Backup, _foldersHere, _extrasHere))
         {
             var files = choice.Backup.Manifest.Files.Where(f => string.Equals(f.Folder, destination.Folder.Name, StringComparison.OrdinalIgnoreCase)).ToList();
             Folders.Add(new UnpackFolderViewModel(destination, files.Sum(f => f.Size), files.Count, Replan));
@@ -317,6 +322,9 @@ public sealed partial class UnpackViewModel : ObservableObject
         ResultHeading = UnpackText.ResultHeading(result.Outcome);
         ResultBody = result.DryRun ? UnpackText.DryRunResult : UnpackText.ResultBody(result);
         ResultIsGood = result.Outcome == UnpackOutcome.Done;
+        NextSteps = UnpackText.NextStepsFor(plan.Items.Select(i => i.File.Folder).Distinct(StringComparer.OrdinalIgnoreCase)
+            .Select(name => plan.Backup.Manifest.Folders.FirstOrDefault(f => string.Equals(f.Name, name, StringComparison.OrdinalIgnoreCase))?.Kind)
+            .OfType<FolderKind>());
         Screen = UnpackScreen.Finished;
         OpenFolderCommand.NotifyCanExecuteChanged();
     }

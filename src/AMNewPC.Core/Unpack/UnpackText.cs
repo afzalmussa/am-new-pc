@@ -68,7 +68,10 @@ public static class UnpackText
         }
 
         var oneDrive = destination.InOneDrive ? " This folder is in OneDrive, so OneDrive will also save the files online." : "";
-        return $"{size}. Goes into {destination.TargetPath}.{oneDrive}";
+        var where = destination.PartTargets is { Count: > 1 } parts
+            ? string.Join(" and ", parts.Values)
+            : destination.TargetPath;
+        return $"{size}. Goes into {where}.{oneDrive}";
     }
 
     public static string Plan(UnpackPlan plan)
@@ -142,6 +145,49 @@ public static class UnpackText
 
         return text;
     }
+
+    /// <summary>What to do next, with a line for each extra that was unpacked.</summary>
+    public static string NextStepsFor(IEnumerable<FolderKind> unpacked)
+    {
+        var kinds = unpacked.ToHashSet();
+        var lines = new List<string> { NextSteps };
+        if (kinds.Contains(FolderKind.Email))
+        {
+            lines.Add(EmailNextStep);
+        }
+
+        if (kinds.Contains(FolderKind.Bookmarks))
+        {
+            lines.Add(BookmarksNextStep);
+        }
+
+        if (kinds.Contains(FolderKind.Wallpaper))
+        {
+            lines.Add(WallpaperNextStep);
+        }
+
+        if (kinds.Contains(FolderKind.GameSaves))
+        {
+            lines.Add(GameSavesNextStep);
+        }
+
+        return string.Join("\n\n", lines);
+    }
+
+    public const string EmailNextStep =
+        "Your old email files are in Documents, in Outlook Files. To see them, open Outlook, choose File, then Open & Export, " +
+        "then Open Outlook Data File, and pick the file. Email accounts such as Outlook.com and Gmail come back when you add the account, so they don't need this.";
+
+    public const string BookmarksNextStep =
+        "Your bookmarks are in Documents, in Bookmarks from old PC. If they didn't come back when you signed in to your web browser, " +
+        "the guide in that folder shows how to bring them in.";
+
+    public const string WallpaperNextStep =
+        "Your old wallpaper is in Pictures, in Wallpaper from old PC. To use it, right-click the picture and choose Set as desktop background.";
+
+    public const string GameSavesNextStep =
+        "Game saves are back where games look for them. Install the games, and they should find your saves. " +
+        "Some games keep saves online instead, so sign in to the game or its launcher too.";
 
     public const string NextSteps =
         "Next, open the old PC's programs list to see which programs to install again. " +

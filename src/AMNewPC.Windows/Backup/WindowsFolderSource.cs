@@ -1,14 +1,12 @@
-using System.Runtime.InteropServices;
 using AMNewPC.Core.Backup;
 using AMNewPC.Core.Logging;
+using AMNewPC.Windows.Platform;
 
 namespace AMNewPC.Windows.Backup;
 
 /// <summary>Finds the personal folders of the account the app is running as, wherever Windows keeps them.</summary>
 public sealed class WindowsFolderSource(IAppLog log) : IFolderSource
 {
-    private static readonly Guid DownloadsFolderId = new("374DE290-123F-4565-9164-39C4925E467B");
-
     public IReadOnlyList<SourceFolder> GetFolders()
     {
         var oneDriveRoots = new[] { "OneDrive", "OneDriveConsumer", "OneDriveCommercial" }
@@ -25,7 +23,7 @@ public sealed class WindowsFolderSource(IAppLog log) : IFolderSource
             (FolderKind.Pictures, "Pictures", Environment.GetFolderPath(Environment.SpecialFolder.MyPictures)),
             (FolderKind.Music, "Music", Environment.GetFolderPath(Environment.SpecialFolder.MyMusic)),
             (FolderKind.Videos, "Videos", Environment.GetFolderPath(Environment.SpecialFolder.MyVideos)),
-            (FolderKind.Downloads, "Downloads", KnownFolderPath(DownloadsFolderId)),
+            (FolderKind.Downloads, "Downloads", KnownFolders.Path(KnownFolders.Downloads)),
         };
 
         var folders = new List<SourceFolder>();
@@ -54,31 +52,4 @@ public sealed class WindowsFolderSource(IAppLog log) : IFolderSource
         log.Info($"Personal folders: {string.Join("; ", folders.Select(f => $"{f.Name} = {f.Path}{(f.InOneDrive ? " (OneDrive)" : "")}"))}.");
         return folders;
     }
-
-    private static string? KnownFolderPath(Guid id)
-    {
-        try
-        {
-            if (SHGetKnownFolderPath(id, 0, IntPtr.Zero, out var pointer) != 0)
-            {
-                return null;
-            }
-
-            try
-            {
-                return Marshal.PtrToStringUni(pointer);
-            }
-            finally
-            {
-                Marshal.FreeCoTaskMem(pointer);
-            }
-        }
-        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
-        {
-            return null;
-        }
-    }
-
-    [DllImport("shell32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
-    private static extern int SHGetKnownFolderPath([MarshalAs(UnmanagedType.LPStruct)] Guid rfid, uint dwFlags, IntPtr hToken, out IntPtr ppszPath);
 }

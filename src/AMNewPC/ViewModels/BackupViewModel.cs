@@ -1,6 +1,7 @@
 using System.IO;
 using System.Collections.ObjectModel;
 using AMNewPC.Core.Backup;
+using AMNewPC.Core.Extras;
 using AMNewPC.Core.Logging;
 using AMNewPC.Core.Platform;
 using AMNewPC.Core.Programs;
@@ -20,7 +21,8 @@ public sealed record BackupServices(
     IFolderScanner Scanner,
     IDriveList Drives,
     IInstalledPrograms Programs,
-    IBackupWriter Writer);
+    IBackupWriter Writer,
+    IExtrasFinder Extras);
 
 public enum BackupScreen
 {
@@ -127,7 +129,10 @@ public sealed partial class BackupViewModel : ObservableObject
         }
 
         RefreshDrives();
-        FoldersStillLooking = Folders.Count;
+        var personal = Folders.Select(f => f.Folder).ToList();
+
+        // One more for the extras, which are looked for once the folders are done.
+        FoldersStillLooking = Folders.Count + 1;
 
         var programs = Task.Run(() => _services.Programs.Read());
         foreach (var folder in Folders)
@@ -145,6 +150,21 @@ public sealed partial class BackupViewModel : ObservableObject
             FoldersStillLooking--;
             UpdatePlan();
         }
+
+        try
+        {
+            foreach (var extra in await Task.Run(() => _services.Extras.Find(personal)))
+            {
+                Folders.Add(new FolderChoiceViewModel(extra.Folder, UpdatePlan) { Scan = extra });
+            }
+        }
+        catch (Exception ex)
+        {
+            _log.Error("Couldn't look for email, wallpaper, game saves and bookmarks.", ex);
+        }
+
+        FoldersStillLooking--;
+        UpdatePlan();
 
         try
         {
@@ -194,8 +214,19 @@ public sealed partial class BackupViewModel : ObservableObject
         UpdatePlan();
     }
 
-    private IEnumerable<FolderScan> ChosenScans() =>
-        Folders.Where(f => f.IsChecked && f.Scan is not null).Select(f => f.Scan!);
+    /// <summary>
+    /// The ticked folders. Files in an extra that sit inside a ticked folder, such as Documents\My Games
+    /// when Documents is ticked, are left out of the extra so they're only copied once.
+    /// </summary>
+    private IEnumerable<FolderScan> ChosenScans()
+    {
+        var chosen = Folders.Where(f => f.IsChecked && f.Scan is not null).Select(f => f.Scan!).ToList();
+        var personalPaths = chosen.Where(s => !ExtrasFinder.Kinds.Contains(s.Folder.Kind)).Select(s => s.Folder.Path).ToList();
+        return chosen
+            .Select(s => ExtrasFinder.Kinds.Contains(s.Folder.Kind) && s.Folder.Kind != FolderKind.Bookmarks ? ScanOverlap.Without(s, personalPaths) : s)
+            .Where(s => s.FileCount > 0)
+            .ToList();
+    }
 
     private SpaceCheckResult? _space;
 

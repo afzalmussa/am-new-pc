@@ -1,7 +1,9 @@
 using System.Windows;
 using System.Windows.Threading;
 using AMNewPC.Core.Backup;
+using System.IO;
 using AMNewPC.Core.Configuration;
+using AMNewPC.Core.Extras;
 using AMNewPC.Core.Logging;
 using AMNewPC.Core.Programs;
 using AMNewPC.Core.Unpack;
@@ -9,6 +11,7 @@ using AMNewPC.Services;
 using AMNewPC.ViewModels;
 using AMNewPC.Views;
 using AMNewPC.Windows.Backup;
+using AMNewPC.Windows.Extras;
 using AMNewPC.Windows.Platform;
 
 namespace AMNewPC;
@@ -58,13 +61,15 @@ public partial class App : Application
         var dialogs = new DialogService();
 
         // Everything here only reads from this PC. The backup writer only writes to the chosen drive.
+        var extras = new WindowsExtraLocations(new WindowsRegistryReader(), _log);
         var backup = new BackupViewModel(
             new BackupServices(
                 new WindowsFolderSource(_log),
                 new FolderScanner(_log),
                 new WindowsDriveList(_log),
                 new InstalledProgramReader(new WindowsRegistryReader(), _log),
-                new BackupWriter(_log, options.DryRun)),
+                new BackupWriter(_log, options.DryRun),
+                new ExtrasFinder(extras, new FolderScanner(_log), _log, Path.Combine(AppPaths.DataRoot, "Bookmarks to copy"))),
             new BackupEnvironment(Environment.MachineName, Environment.UserName, Environment.ProcessPath, TimeProvider.System),
             dialogs,
             shell,
@@ -80,7 +85,8 @@ public partial class App : Application
                 folders,
                 new UnpackPlanner(_log),
                 new UnpackWriter(_log, options.DryRun),
-                new DriveFreeSpace()),
+                new DriveFreeSpace(),
+                extras),
             dialogs,
             shell,
             _log,

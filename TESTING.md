@@ -42,3 +42,19 @@ Use the drive from the phase 1 checks. A second PC is best. A second Windows acc
 11. **Stop.** Unpack a big backup and click **Stop** part way. Then start again: files already copied are counted as already here, and nothing is doubled up.
 12. **The backup is untouched.** After unpacking, the files on the drive still have their old dates and nothing has been added or removed.
 13. **Log.** **View log** shows every file copied and every one renamed.
+
+## Version 0.3 (phase 3): Email, wallpaper, game saves and bookmarks
+
+On the old PC, before backing up: set a picture of your own as the wallpaper, add a few bookmarks in Edge and Chrome (and Firefox if it's installed), and if Outlook is set up with an archive or POP account, leave it closed. A game that saves into `Saved Games` or `Documents\My Games` helps; otherwise make a small text file in each of those folders.
+
+1. **Listed.** After **Looking...** finishes, **Outlook email**, **Wallpaper**, **Game saves** and **Bookmarks** appear under the folders, each ticked, each with a line saying what it is. Ones the PC hasn't got aren't listed.
+2. **Outlook open.** Open Outlook and back up. The email file is listed as open in another program. Close Outlook and back up again: it's copied.
+3. **Wallpaper that came with Windows.** Switch to one of Windows' own wallpapers and click **Look again** (or reopen the app). Wallpaper isn't listed.
+4. **Not copied twice.** Tick **Documents** as well. The number of files to copy doesn't count `My Games` or `Outlook Files` twice. In the backup, `Game saves\My Games` is missing and `Documents\My Games` is there.
+5. **Bookmarks files.** On the drive, `Bookmarks` holds a file for each browser (and each profile, named after it) plus `How to bring in your bookmarks.txt`. Double-click one: it opens as a page of links.
+6. **Unpack.** On the new PC, unpack everything. Game saves shows it goes into `Saved Games` and `Documents\My Games`.
+7. **Where they land.** Email in `Documents\Outlook Files`, the wallpaper in `Pictures\Wallpaper from old PC`, bookmarks in `Documents\Bookmarks from old PC`, and game saves back where they were.
+8. **What to do next.** The finished screen has a line for each extra unpacked, saying how to open the email file, set the wallpaper and bring in the bookmarks.
+9. **Import works.** Follow the guide to bring the Chrome file into Edge (or the other way round). The bookmarks bar folder lands in the bar.
+10. **Older backups.** A backup made with version 0.2 still unpacks, with no extras and no extra next steps.
+

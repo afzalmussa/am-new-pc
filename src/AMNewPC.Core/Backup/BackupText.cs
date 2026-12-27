@@ -29,6 +29,22 @@ public static class BackupText
     public const string ProblemTooBigForDrive = "It's 4 GB or bigger, and this drive can't hold files that big. A drive set up as exFAT or NTFS can.";
     public const string ProblemDetailsFile = "The backup's details file couldn't be saved, so the backup can't be checked on the new PC.";
 
+    /// <summary>A line under each extra in the list, saying what it is.</summary>
+    public static string ExtraNote(FolderKind kind) => kind switch
+    {
+        FolderKind.Email =>
+            "Email that Outlook keeps on this PC, such as old email or archives. Close Outlook before you start, or these files can't be copied. " +
+            "Email accounts such as Outlook.com and Gmail come back when you add the account on the new PC.",
+        FolderKind.Wallpaper => "The picture on your desktop, so you can use it on the new PC too.",
+        FolderKind.GameSaves =>
+            "Progress that PC games keep in Saved Games and in Documents, in My Games. Some games keep saves online instead. " +
+            "If Documents is ticked too, these files are only copied once.",
+        FolderKind.Bookmarks =>
+            "Your saved websites from Edge, Chrome and Firefox, kept as files you can bring into any web browser. " +
+            "Signing in to your browser on the new PC may bring them back too.",
+        _ => "",
+    };
+
     public static string FolderSummary(FolderScan scan) =>
         scan.FileCount == 0 ? "Empty" : $"{Count(scan.FileCount, "file")}, {Size(scan.TotalBytes)}";
 

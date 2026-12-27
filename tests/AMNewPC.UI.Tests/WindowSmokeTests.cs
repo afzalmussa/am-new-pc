@@ -39,7 +39,7 @@ public class WindowSmokeTests
             await backup.LoadAsync();
             var unpack = new UnpackViewModel(
                 new UnpackServices(drives, new BackupFinder(new MemoryLog()), new FakeFolders(Samples.Desktop), new UnpackPlanner(new MemoryLog()),
-                    new UnpackWriter(new MemoryLog(), false), new FixedFreeSpace(null)),
+                    new UnpackWriter(new MemoryLog(), false), new FixedFreeSpace(null), new FakeExtraLocations()),
                 new FakeDialogs(), new FakeShell(), new MemoryLog(), false);
             await unpack.LoadAsync();
             var window = new MainWindow { DataContext = new MainViewModel(new MemoryLog(), new FakeShell(), AppOptions.Default, backup, unpack) };
@@ -62,7 +62,7 @@ public class WindowSmokeTests
         {
             var unpack = new UnpackViewModel(
                 new UnpackServices(new FakeDrives(), new BackupFinder(new MemoryLog()), new FakeFolders(Samples.Desktop), new UnpackPlanner(new MemoryLog()),
-                    new UnpackWriter(new MemoryLog(), false), new FixedFreeSpace(null)),
+                    new UnpackWriter(new MemoryLog(), false), new FixedFreeSpace(null), new FakeExtraLocations()),
                 new FakeDialogs(), new FakeShell(), new MemoryLog(), false);
             var view = new UnpackView { DataContext = unpack };
             foreach (var screen in new Func<Task>[] { () => Task.CompletedTask, unpack.LoadAsync })

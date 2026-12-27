@@ -184,3 +184,60 @@ public class BackupViewModelTests
         Assert.True(model.StartCommand.CanExecute(null));
     }
 }
+
+public class BackupViewModelExtrasTests
+{
+    private static FolderScan GameSaves()
+    {
+        var folder = new SourceFolder(FolderKind.GameSaves, "Game saves", @"C:\Users\Jo\Saved Games", false);
+        return new FolderScan(folder,
+        [
+            new ScannedFile(@"C:\Users\Jo\Saved Games\Quest\slot1.sav", @"Saved Games\Quest\slot1.sav", 100, DateTime.UtcNow),
+            new ScannedFile(@"C:\Users\Jo\OneDrive\Documents\My Games\Racer\save.dat", @"My Games\Racer\save.dat", 200, DateTime.UtcNow),
+        ], []);
+    }
+
+    [Fact]
+    public async Task Lists_the_extras_after_the_folders_with_a_note_saying_what_they_are()
+    {
+        var (model, drives, _, _, _) = Samples.Backup(extras: new FakeExtras(GameSaves()));
+        drives.Drives.Add(Samples.Usb());
+
+        await model.LoadAsync();
+
+        Assert.Equal(["Desktop", "Documents", "Pictures", "Game saves"], model.Folders.Select(f => f.Name));
+        var games = model.Folders[3];
+        Assert.True(games.IsChecked);
+        Assert.Equal("2 files, 300 bytes", games.Summary);
+        Assert.Contains("Saved Games", games.Note);
+        Assert.False(model.IsLooking);
+    }
+
+    [Fact]
+    public async Task Copies_game_saves_inside_Documents_once_when_Documents_is_ticked_too()
+    {
+        var (model, drives, writer, _, _) = Samples.Backup(extras: new FakeExtras(GameSaves()));
+        drives.Drives.Add(Samples.Usb());
+        await model.LoadAsync();
+
+        model.Folders[1].IsChecked = true;
+        await model.StartCommand.ExecuteAsync(null);
+
+        var games = Assert.Single(writer.Request!.Folders, f => f.Folder.Kind == FolderKind.GameSaves);
+        Assert.Equal([@"Saved Games\Quest\slot1.sav"], games.Files.Select(f => f.RelativePath));
+        Assert.Equal(100, games.TotalBytes);
+    }
+
+    [Fact]
+    public async Task Copies_all_the_game_saves_when_Documents_is_left_out()
+    {
+        var (model, drives, writer, _, _) = Samples.Backup(extras: new FakeExtras(GameSaves()));
+        drives.Drives.Add(Samples.Usb());
+        await model.LoadAsync();
+
+        await model.StartCommand.ExecuteAsync(null);
+
+        var games = Assert.Single(writer.Request!.Folders, f => f.Folder.Kind == FolderKind.GameSaves);
+        Assert.Equal(2, games.FileCount);
+    }
+}

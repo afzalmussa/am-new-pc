@@ -45,7 +45,11 @@ public enum UnpackAction
 public sealed record UnpackItem(ManifestFile File, string Source, string Target, UnpackAction Action);
 
 /// <summary>Where one of the backup's folders goes on this PC.</summary>
-public sealed record FolderDestination(ManifestFolder Folder, string? TargetPath, bool InOneDrive);
+/// <param name="PartTargets">
+/// For a folder whose parts go to different places, such as Game saves: where each folder inside it goes,
+/// by name. Files in a part that isn't listed go into <paramref name="TargetPath"/>.
+/// </param>
+public sealed record FolderDestination(ManifestFolder Folder, string? TargetPath, bool InOneDrive, IReadOnlyDictionary<string, string>? PartTargets = null);
 
 public sealed record UnpackPlan(FoundBackup Backup, IReadOnlyList<UnpackItem> Items, IReadOnlyList<FileProblem> Problems)
 {

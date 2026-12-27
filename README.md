@@ -8,11 +8,12 @@ AM New PC helps you move to a new Windows PC. It copies your files onto a USB dr
 
 It's made by [AM Software](https://www.amsoftware.uk), a small computer repair business.
 
-> AM New PC is being built in stages. This version can back up an old PC and unpack the backup onto a new one. Bookmarks, email, installing apps and help with printers come in later versions.
+> AM New PC is being built in stages. This version can back up an old PC, including email files, the wallpaper, game saves and bookmarks, and unpack the backup onto a new one. Installing apps and help with printers come in later versions.
 
 ## What it does now
 
 - **Backs up your folders.** Desktop, Documents, Pictures, Music, Videos and Downloads. The Desktop comes first, because that's where most people keep their photos and letters.
+- **Brings the extras too.** Outlook email files, the picture on your desktop, game saves, and your bookmarks from Edge, Chrome and Firefox. Bookmarks are saved as files any web browser can bring in, with a short guide.
 - **Checks every file.** Each copy is read back from the drive and compared with the original. Anything that couldn't be copied is listed with the reason.
 - **Lists your programs.** Programs can't be copied like files, so a list of them is saved with the backup as a page you can open and print on any PC.
 - **Unpacks onto the new PC.** Your Desktop goes back to the new PC's Desktop, Documents to Documents, and so on. Every file is checked against the fingerprint taken on the old PC. If a different file already has the same name, the copy gets "(from old PC)" added to its name instead of replacing it. Files that are already there are left alone, so unpacking twice is harmless.

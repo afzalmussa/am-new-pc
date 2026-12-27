@@ -1,6 +1,9 @@
 namespace AMNewPC.Core.Backup;
 
-/// <summary>The personal folders AM New PC knows about. Desktop is first because it's where most people keep things.</summary>
+/// <summary>
+/// The personal folders AM New PC knows about, then the extra things it gathers from around the PC.
+/// Desktop is first because it's where most people keep things.
+/// </summary>
 public enum FolderKind
 {
     Desktop,
@@ -9,6 +12,18 @@ public enum FolderKind
     Music,
     Videos,
     Downloads,
+
+    /// <summary>Outlook data files (.pst), which hold email kept on the PC rather than online.</summary>
+    Email,
+
+    /// <summary>The picture on the desktop.</summary>
+    Wallpaper,
+
+    /// <summary>The Saved Games folder and Documents\My Games, where most PC games keep their saves.</summary>
+    GameSaves,
+
+    /// <summary>Web browser bookmarks, saved as files any browser can bring in.</summary>
+    Bookmarks,
 }
 
 /// <summary>A folder on this PC that can be backed up.</summary>
