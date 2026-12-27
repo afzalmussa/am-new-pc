@@ -143,6 +143,22 @@ These are built into the code, not just the screens.
 
 **Free and Pro.** The free version shows the card and its matches, with the price and a button to the licence window, but the ticks can't be changed and nothing on it is installed. With Pro they can be ticked and are installed after the ticked apps, one after the other, the same way. Pro is checked again when Install is clicked. The checkout link is now in the app, so Get Pro shows in the header.
 
+## Phase 7, part 2: send over the home network (Pro)
+
+**Shape.** The old PC's Back up tab has "Send to my new PC" under the drive choice; the new PC's Unpack tab has "Receive from my old PC". Each opens a window of its own. The new PC needs Pro; the old PC doesn't, so a customer only uses one of their licence's PCs. The new PC makes a normal backup in `%LocalAppData%\AMSoftware\NewPC\Received from old PC`, using the same `BackupWriter` as a backup to a drive (same copying, same read-back check, same details file and programs list), except each file is fetched from the old PC instead of opened locally. The Unpack, Pick your apps and Set up my PC tabs then find it like a backup on a drive. After unpacking it, the finished screen offers to remove the received copy, which needs a yes and only ever deletes that one folder inside the app's own folder.
+
+**Finding the new PC.** The new PC answers a broadcast question on UDP port 50516 with its name and the TCP port it waits on (50517, or any free port if that's taken). The old PC asks on every network it's connected to and lists who answered. If nothing answers (some routers block it, or Windows hasn't been allowed to let the app use the network), the new PC shows its address and the old PC can type it. Windows asks once whether to let AM New PC use the network; the window tells the person to tick Private networks and click Allow.
+
+**Security.** Both sides make a fresh P-256 key pair for every connection and agree a key with ECDH. Nothing is set up in advance, nothing is stored, and no password crosses the network. To stop anyone in the middle, both screens show a six-digit code derived from both keys, and each person has to click "Yes, they match" before anything is sent. The old PC sends a hash of its key before it sees the new PC's key, so someone in the middle can't keep trying keys until the codes match: they'd get one guess in a million per attempt, and a mismatch is shown. After that every message is encrypted and authenticated with AES-GCM, one key each way, from HKDF over the shared secret and the whole handshake. A message that doesn't check out ends the transfer.
+
+**What the old PC will send.** Only the files in the folders that were ticked, which it lists first. The new PC asks for files by their number in that list, never by path, so it can't ask for anything else on the old PC. Files are opened read-only, the same way as for a backup.
+
+**Room.** The new PC checks it has room for the files twice over (the received copy and the unpacked one) plus 2 GB to spare before accepting, and tells both screens if it hasn't.
+
+**Losing the connection, stopping and sleep.** Either PC can stop: the file being sent finishes or is thrown away, and what arrived is kept as an unfinished backup that can still be unpacked. A connection that goes quiet for five minutes counts as lost, and both screens say so. While sending or receiving, both PCs are asked not to sleep (`SetThreadExecutionState`), since a laptop sleeping part way would cut it off.
+
+**Tested** in Core over a real connection on one PC (codes match, a changed message is caught, a non-AM New PC connection is turned away, only offered files are sent, stop, refuse, connection lost, the received backup is found by the Unpack search), and in the UI tests with both windows talking to each other. The CI runner can't test two real PCs, so that's in TESTING.md.
+
 ## Open questions
 
 - Store apps (from the Microsoft Store) aren't in the programs list yet. Phase 4 can read them through winget.

@@ -21,6 +21,34 @@ public sealed class WindowsShell(IAppLog log) : IShell
 
     public void OpenSettings(SettingsPage page) => Start(SettingsPages.Address(page), null);
 
+    public IDisposable StayAwake()
+    {
+        // The screen may still turn off. Only sleep is held off, and only while this thread asks.
+        SetThreadExecutionState(EsContinuous | EsSystemRequired);
+        log.Info("Asked Windows not to sleep while the transfer runs.");
+        return new Awake();
+    }
+
+    private const uint EsContinuous = 0x80000000;
+    private const uint EsSystemRequired = 0x00000001;
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", ExactSpelling = true)]
+    private static extern uint SetThreadExecutionState(uint flags);
+
+    private sealed class Awake : IDisposable
+    {
+        private bool _done;
+
+        public void Dispose()
+        {
+            if (!_done)
+            {
+                _done = true;
+                SetThreadExecutionState(EsContinuous);
+            }
+        }
+    }
+
     private void Start(string target, string? argument)
     {
         try

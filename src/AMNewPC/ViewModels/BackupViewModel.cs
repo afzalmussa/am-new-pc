@@ -49,8 +49,12 @@ public sealed partial class BackupViewModel : ObservableObject
     private IReadOnlyList<string>? _bluetooth;
     private IReadOnlyList<string>? _wingetPackages;
 
-    public BackupViewModel(BackupServices services, BackupEnvironment environment, IDialogService dialogs, IShell shell, IAppLog log, bool dryRun)
+    private readonly Func<BackupRequest, SendViewModel>? _sendOverNetwork;
+
+    public BackupViewModel(BackupServices services, BackupEnvironment environment, IDialogService dialogs, IShell shell, IAppLog log, bool dryRun,
+        Func<BackupRequest, SendViewModel>? sendOverNetwork = null)
     {
+        _sendOverNetwork = sendOverNetwork;
         _services = services;
         _environment = environment;
         _dialogs = dialogs;
@@ -79,7 +83,7 @@ public sealed partial class BackupViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsLooking))]
-    [NotifyCanExecuteChangedFor(nameof(StartCommand))]
+    [NotifyCanExecuteChangedFor(nameof(StartCommand), nameof(SendToNewPcCommand))]
     private int _foldersStillLooking;
 
     public bool IsLooking => FoldersStillLooking > 0;
@@ -277,6 +281,23 @@ public sealed partial class BackupViewModel : ObservableObject
         }
 
         StartCommand.NotifyCanExecuteChanged();
+        SendToNewPcCommand.NotifyCanExecuteChanged();
+    }
+
+    /// <summary>Sending straight to the new PC over the home network is offered.</summary>
+    public bool CanSendOverNetwork => _sendOverNetwork is not null;
+
+    private bool CanSend() => _sendOverNetwork is not null && Screen == BackupScreen.Choosing && !IsLooking && ChosenScans().Any();
+
+    /// <summary>Sends the ticked folders to the new PC instead of a drive. The new PC needs Pro; this PC doesn't.</summary>
+    [RelayCommand(CanExecute = nameof(CanSend))]
+    private void SendToNewPc()
+    {
+        var scans = ChosenScans().ToList();
+        _log.Info($"The person opened Send to my new PC with {string.Join(", ", scans.Select(s => s.Folder.Name))}.");
+        var request = new BackupRequest(new BackupDrive("", "Your new PC", 0, 0, "", false), scans, _programs ?? [], _environment.PcName, _environment.UserName,
+            _environment.Clock.GetLocalNow(), null, _printers, _bluetooth, _wingetPackages);
+        _dialogs.ShowSend(_sendOverNetwork!(request));
     }
 
     private bool CanStart() =>

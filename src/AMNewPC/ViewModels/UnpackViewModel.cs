@@ -3,6 +3,7 @@ using System.IO;
 using AMNewPC.Core.Backup;
 using AMNewPC.Core.Extras;
 using AMNewPC.Core.Logging;
+using AMNewPC.Core.Network;
 using AMNewPC.Core.Platform;
 using AMNewPC.Core.Programs;
 using AMNewPC.Core.Unpack;
@@ -42,16 +43,84 @@ public sealed partial class UnpackViewModel : ObservableObject
     private CancellationTokenSource? _stop;
     private int _planVersion;
 
-    public UnpackViewModel(UnpackServices services, IDialogService dialogs, IShell shell, IAppLog log, bool dryRun)
+    public UnpackViewModel(UnpackServices services, IDialogService dialogs, IShell shell, IAppLog log, bool dryRun,
+        Func<ReceiveViewModel>? receiveOverNetwork = null, string? receivedRoot = null)
     {
         _services = services;
         _dialogs = dialogs;
         _shell = shell;
         _log = log;
         IsDryRun = dryRun;
+        _receiveOverNetwork = receiveOverNetwork;
+        _receivedRoot = receivedRoot is null ? null : Path.GetFullPath(receivedRoot);
     }
 
+    private readonly Func<ReceiveViewModel>? _receiveOverNetwork;
+    private readonly string? _receivedRoot;
+
     public bool IsDryRun { get; }
+
+    /// <summary>Receiving from the old PC over the home network is offered (it's part of Pro, checked in its window).</summary>
+    public bool CanReceiveOverNetwork => _receiveOverNetwork is not null;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasReceivedCopy))]
+    private string _receivedCopyText = "";
+
+    /// <summary>The backup just unpacked came over the network and is still kept by the app.</summary>
+    public bool HasReceivedCopy => ReceivedCopyText.Length > 0;
+
+    private bool CanReceive() => _receiveOverNetwork is not null && Screen is UnpackScreen.Choosing or UnpackScreen.Finished;
+
+    [RelayCommand(CanExecute = nameof(CanReceive))]
+    private async Task ReceiveFromOldPcAsync()
+    {
+        _log.Info("The person opened Receive from my old PC.");
+        var receive = _receiveOverNetwork!();
+        _dialogs.ShowReceive(receive);
+        var received = receive.ReceivedFolder;
+        await LoadAsync();
+        if (receive.UnpackNow && received is not null
+            && Backups.FirstOrDefault(b => string.Equals(b.Backup.Folder, received, StringComparison.OrdinalIgnoreCase)) is { } choice)
+        {
+            choice.IsSelected = true;
+            await PlanTask;
+        }
+    }
+
+    /// <summary>True for a backup that came over the network, kept in the app's own folder rather than on a drive.</summary>
+    internal bool IsReceivedCopy(string folder) =>
+        _receivedRoot is not null && Path.GetFullPath(folder).StartsWith(_receivedRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+
+    [RelayCommand]
+    private async Task RemoveReceivedCopyAsync()
+    {
+        var folder = SelectedBackup?.Backup.Folder;
+        if (folder is null || !IsReceivedCopy(folder))
+        {
+            return;
+        }
+
+        if (!_dialogs.Confirm(NetworkText.RemoveCopyHeading, NetworkText.RemoveCopyBody, "Remove", "Keep it"))
+        {
+            _log.Info("The person kept the received copy.");
+            return;
+        }
+
+        try
+        {
+            // Only ever the received copy, inside the app's own folder. Checked again just above.
+            await Task.Run(() => Directory.Delete(folder, recursive: true));
+            _log.Info($"Removed the received copy at {folder}.");
+            ReceivedCopyText = "";
+            _dialogs.ShowMessage("Received copy removed", NetworkText.RemovedCopy);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _log.Error($"Couldn't remove the received copy at {folder}.", ex);
+            _dialogs.ShowMessage("Received copy not removed", "Some of it couldn't be removed, perhaps because a file is open. Close any open files and try again.");
+        }
+    }
 
     public ObservableCollection<BackupChoiceViewModel> Backups { get; } = [];
 
@@ -63,6 +132,7 @@ public sealed partial class UnpackViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsLooking), nameof(IsChoosing), nameof(IsRunning), nameof(IsFinished), nameof(HasNoBackups))]
+    [NotifyCanExecuteChangedFor(nameof(ReceiveFromOldPcCommand))]
     [NotifyCanExecuteChangedFor(nameof(StartCommand), nameof(LookAgainCommand))]
     private UnpackScreen _screen = UnpackScreen.Looking;
 
@@ -325,6 +395,9 @@ public sealed partial class UnpackViewModel : ObservableObject
         NextSteps = UnpackText.NextStepsFor(plan.Items.Select(i => i.File.Folder).Distinct(StringComparer.OrdinalIgnoreCase)
             .Select(name => plan.Backup.Manifest.Folders.FirstOrDefault(f => string.Equals(f.Name, name, StringComparison.OrdinalIgnoreCase))?.Kind)
             .OfType<FolderKind>());
+        ReceivedCopyText = IsReceivedCopy(plan.Backup.Folder) && !result.DryRun
+            ? NetworkText.ReceivedCopy(plan.Backup.Manifest.Files.Sum(f => f.Size))
+            : "";
         Screen = UnpackScreen.Finished;
         OpenFolderCommand.NotifyCanExecuteChanged();
     }

@@ -118,3 +118,21 @@ On the old PC, have a few everyday programs that aren't on the Pick your apps li
 7. **Left off.** If the old PC had TeamViewer or AnyDesk, the card says it isn't reinstalled and why. Visual C++, Edge and Intel or Realtek tools aren't listed.
 8. **Already here.** Click **Back to the list**. Programs just installed are greyed out as already on this PC.
 9. **Older backup.** With a 0.6 backup plugged in, the card isn't shown, and a short note says to back up the old PC again with this version.
+
+## Version 0.8 (phase 7, part 2): send over the home network (Pro)
+
+You need two PCs on the same Wi-Fi or router, both running this version, and a Pro key on the new PC.
+
+1. **No Pro.** On the new PC without Pro, Unpack on this PC, **Receive from my old PC**. The window explains Pro with the price and a button to the licence window. Enter the key: the window moves straight on to waiting.
+2. **Waiting.** The window shows this PC's name and its address. If Windows asks whether AM New PC can use the network, tick Private networks and click Allow.
+3. **Finding.** On the old PC, Back up this PC, tick a small folder or two, then **Send to my new PC**. Within a few seconds the new PC is listed by name. Click **Connect**.
+4. **Codes.** Both PCs show the same six-digit code. Click **No, they're different** on the new PC: the old PC says the other PC didn't go ahead, and nothing arrives. Click **Wait for the old PC again** and **Try again**, then click **Yes, they match** on both.
+5. **Sending.** Both PCs show progress. Leave them alone for longer than the sleep timer: neither goes to sleep.
+6. **Finished.** Both say everything arrived. On the new PC, **Unpack now** closes the window with the received backup chosen on the Unpack tab. Copy the files: they land in the usual folders.
+7. **Remove the copy.** The finished Unpack screen says the received copy is still on the PC and its size. **Remove the received copy** asks first, then removes only that. The unpacked files are still there.
+8. **Typed address.** On the old PC, type the address the new PC shows instead of picking from the list. It connects the same way. Type `kitchen`: it explains what the address looks like.
+9. **Stop.** Start a bigger send and click **Stop** on the old PC. Both PCs say it was stopped, and what arrived can still be unpacked.
+10. **Connection lost.** Start a send and turn off the old PC's Wi-Fi. Within five minutes both PCs say the connection was lost.
+11. **Not enough room.** If you can, send more than the new PC has room for. Both PCs say so before anything is sent.
+12. **Pick your apps and Set up my PC** on the new PC find the received backup's programs and printers, with no drive plugged in.
+

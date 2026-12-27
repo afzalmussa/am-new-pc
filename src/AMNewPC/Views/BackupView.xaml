@@ -98,6 +98,22 @@
                                 Command="{Binding StartCommand}" />
                     </StackPanel>
                 </Border>
+
+                <!-- Or send over the home network (the new PC needs Pro) -->
+                <Border Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="{Binding CanSendOverNetwork, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Or send straight to your new PC" Style="{StaticResource SubheadingText}" VerticalAlignment="Center" />
+                            <Border Style="{StaticResource ProBadge}" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="Pro" FontWeight="Bold" FontSize="14" Foreground="{StaticResource MintBrush}" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource BodyText}" Margin="0,8,0,0"
+                                   Text="No drive needed: the folders ticked above go over your home network, with both PCs on the same Wi-Fi or router. The new PC needs AM New PC Pro. Nothing on this PC is changed." />
+                        <Button Content="Send to my new PC" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,16,0,0"
+                                Command="{Binding SendToNewPcCommand}" />
+                    </StackPanel>
+                </Border>
             </StackPanel>
 
             <!-- Running -->

@@ -67,7 +67,11 @@ public interface IBackupWriter
 /// Never changes or deletes anything on this PC, and never overwrites anything on the drive:
 /// each backup goes in a new folder of its own.
 /// </summary>
-public sealed class BackupWriter(IAppLog log, bool dryRun) : IBackupWriter
+/// <param name="openSource">
+/// Opens a file to copy. By default it's read from this PC. When the new PC receives over the home
+/// network, it's fetched from the old PC instead, so the copying and checking are exactly the same.
+/// </param>
+public sealed class BackupWriter(IAppLog log, bool dryRun, Func<string, Stream>? openSource = null) : IBackupWriter
 {
     public const string BackupsFolderName = "AM New PC backups";
     public const string NotFinishedFileName = "This backup didn't finish.txt";
@@ -136,7 +140,9 @@ public sealed class BackupWriter(IAppLog log, bool dryRun) : IBackupWriter
 
             try
             {
-                var hash = SafeCopy.Copy(file.FullPath, target, file.LastWriteUtc, cancellationToken);
+                var hash = openSource is null
+                    ? SafeCopy.Copy(file.FullPath, target, file.LastWriteUtc, cancellationToken)
+                    : SafeCopy.Copy(() => openSource(file.FullPath), target, file.LastWriteUtc, cancellationToken);
                 copied.Add((scan, file, target, hash));
                 bytesDone += file.Size;
             }
@@ -298,8 +304,9 @@ public sealed class BackupWriter(IAppLog log, bool dryRun) : IBackupWriter
         return cleaned.Length == 0 ? "Backup" : cleaned;
     }
 
-    internal static string ReasonFor(Exception ex) => ex switch
+    public static string ReasonFor(Exception ex) => ex switch
     {
+        Network.RemoteFileException remote => remote.Reason,
         UnauthorizedAccessException => BackupText.ProblemNotAllowed,
         FileNotFoundException or DirectoryNotFoundException => BackupText.ProblemGone,
         PathTooLongException => BackupText.ProblemNameTooLong,
@@ -307,5 +314,6 @@ public sealed class BackupWriter(IAppLog log, bool dryRun) : IBackupWriter
         _ => BackupText.ProblemCouldNotCopy,
     };
 
-    private static bool IsDriveGone(Exception ex) => SafeCopy.IsDriveGone(ex);
+    /// <summary>The drive filled up or was unplugged, or the connection to the old PC was lost.</summary>
+    private static bool IsDriveGone(Exception ex) => SafeCopy.IsDriveGone(ex) || ex is Network.ConnectionLostException;
 }

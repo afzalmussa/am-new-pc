@@ -7,6 +7,7 @@ using AMNewPC.Core.Configuration;
 using AMNewPC.Core.Devices;
 using AMNewPC.Core.Extras;
 using AMNewPC.Core.Licensing;
+using AMNewPC.Core.Network;
 using AMNewPC.Core.Logging;
 using AMNewPC.Core.Programs;
 using AMNewPC.Core.Unpack;
@@ -82,6 +83,11 @@ public partial class App : Application
         // on Pick your apps, installs what the person ticked once they've confirmed.
         var winget = new WingetInstaller(_log, AppPaths.DataRoot);
 
+        // Sending and receiving over the home network (Pro on the receiving PC). Only ever between two PCs running
+        // AM New PC on the same network, after the person has checked both show the same code.
+        var network = new HomeNetworkLink(_log);
+        var withReceived = new WithReceivedBackups(new WindowsDriveList(_log), AppPaths.Received);
+
         // Everything here only reads from this PC. The backup writer only writes to the chosen drive.
         var extras = new WindowsExtraLocations(new WindowsRegistryReader(), _log);
         var devices = new DeviceReader(new WindowsRegistryReader(), _log);
@@ -99,13 +105,14 @@ public partial class App : Application
             dialogs,
             shell,
             _log,
-            options.DryRun);
+            options.DryRun,
+            request => new SendViewModel(request, network, shell, dialogs, _log));
 
         // Unpacking only reads from the drive and only adds files to this PC's folders. It never replaces or deletes anything.
         var folders = new WindowsFolderSource(_log);
         var unpack = new UnpackViewModel(
             new UnpackServices(
-                new WindowsDriveList(_log),
+                withReceived,
                 new BackupFinder(_log),
                 folders,
                 new UnpackPlanner(_log),
@@ -115,12 +122,14 @@ public partial class App : Application
             dialogs,
             shell,
             _log,
-            options.DryRun);
+            options.DryRun,
+            () => new ReceiveViewModel(network, shell, dialogs, _log, Environment.MachineName, AppPaths.Received, new DriveFreeSpace(), licence),
+            AppPaths.Received);
 
         // Installing apps runs winget, Windows' own installer, only when the person clicks Install and confirms.
         var apps = new AppsViewModel(
             new AppsServices(
-                new WindowsDriveList(_log),
+                withReceived,
                 new BackupFinder(_log),
                 new InstalledProgramReader(new WindowsRegistryReader(), _log),
                 winget,
@@ -135,7 +144,7 @@ public partial class App : Application
 
         // Set up my PC only reads, and opens Windows Settings pages when the person clicks.
         var setup = new SetupViewModel(
-            new SetupServices(new WindowsDriveList(_log), new BackupFinder(_log), devices, new WindowsDeviceProblems(_log)),
+            new SetupServices(withReceived, new BackupFinder(_log), devices, new WindowsDeviceProblems(_log)),
             shell,
             _log,
             Environment.MachineName);
