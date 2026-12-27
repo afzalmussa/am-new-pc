@@ -93,14 +93,14 @@ On the old PC, have at least one printer added and one Bluetooth device paired. 
 
 ## Version 0.6 (phase 6): Pro licence
 
-The AM New PC Pro benefit id isn't in the app yet, and Get Pro stays hidden until a Pro feature works, so this version can't switch on Pro with a real key. These checks are for what's there now.
+Get Pro stays hidden until a Pro feature works, so to test a real key make one in Polar with a 100% discount code on the AM New PC Pro product (never a real card), and disable the code afterwards.
 
-1. **Header.** The top right says "Free version" and has **Enter licence key**. There's no **Get Pro** button yet, on purpose, until a Pro feature works.
+1. **Header.** The top right says "Free version" and has **Enter licence key**. There's no **Get Pro** button yet, on purpose.
 2. **Licence window.** **Enter licence key** opens it. It says the free version includes Back up, Unpack, Pick your apps and Set up my PC. The key box has the cursor in it.
 3. **A wrong-looking key.** Type `hello` and click the button. It says the key doesn't look right, and nothing is sent.
-4. **A real-looking key.** Paste a key from another AM Software app, or `38B1460A-5104-4067-A91D-77B872934D51`. It says there's a problem on our side, not with the key, and the header still says "Free version".
-5. **Nothing saved.** After step 4 there's no `licence.dat` in `%LocalAppData%\AMSoftware\NewPC`.
-6. **Log.** **View log** shows "Licence: Free." near the top, and no key written out in full.
-7. **Everything still free.** Back up, Unpack, Pick your apps and Set up my PC all work as in 0.5.
-
-Once the benefit id and checkout link are filled in: **Get Pro** shows in the header and opens the Polar checkout, a key bought with a 100% discount code switches the header to "Pro", and **Remove this PC** returns it to "Free version" and frees the PC space in Polar.
+4. **Another app's key.** Paste an AM Keep Safe or AM Speed Up key. It's turned down, the header still says "Free version", and that key's PC count in Polar doesn't go up.
+5. **The real key.** Paste the AM New PC Pro key. The header changes to "Pro" and the window shows how many PCs it's on. `licence.dat` appears in `%LocalAppData%\AMSoftware\NewPC`.
+6. **Remove this PC.** Click it and say yes. The header goes back to "Free version", and the activation is gone in Polar.
+7. **Offline.** Switch off the internet, enter the key again and check it turns down calmly without saying the key is wrong.
+8. **Log.** **View log** shows "Licence: Free." near the top, and the key is never written out in full.
+9. **Everything still free.** Back up, Unpack, Pick your apps and Set up my PC all work as in 0.5.

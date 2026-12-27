@@ -344,15 +344,15 @@ public class PolarLicenceServiceTests
     }
 
     [Fact]
-    public void The_shipped_settings_use_AM_Softwares_Polar_organisation_with_the_product_still_to_fill_in()
+    public void The_shipped_settings_point_at_AM_New_PC_Pro_in_AM_Softwares_Polar_organisation()
     {
         var settings = AppSettings.LoadEmbedded();
 
         Assert.Equal(Guid.Parse("f3717538-b314-46fb-b7de-cd8c19369c00"), settings.Polar!.OrganizationGuid);
+        Assert.Equal(Guid.Parse("1e3d2e47-fe29-4f43-991f-5823f7ba1f2d"), settings.Polar.BenefitGuid);
+        Assert.True(settings.Polar.IsConfigured);
 
-        // Until AM New PC Pro's benefit id is filled in no key is accepted, and the checkout link stays
-        // out until a Pro feature works, so "Get Pro" is hidden and nobody can buy Pro early.
-        Assert.False(settings.Polar.IsConfigured);
+        // The checkout link stays out until a Pro feature works, so "Get Pro" is hidden and nobody can buy Pro early.
         Assert.False(settings.HasCheckoutUrl);
         Assert.False(settings.Polar.Sandbox);
     }
