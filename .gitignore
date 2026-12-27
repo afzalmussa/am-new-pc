@@ -263,7 +263,7 @@ Generated_Code/
 # to a newer Visual Studio version. Backup files are not needed,
 # because we have git ;-)
 _UpgradeReport_Files/
-Backup*/
+# Backup*/ is left out here: the app has its own Backup source folders.
 UpgradeLog*.XML
 UpgradeLog*.htm
 ServiceFabricBackup/
