@@ -1,5 +1,6 @@
 using System.IO;
 using System.Collections.ObjectModel;
+using AMNewPC.Core.Apps;
 using AMNewPC.Core.Backup;
 using AMNewPC.Core.Devices;
 using AMNewPC.Core.Extras;
@@ -24,7 +25,8 @@ public sealed record BackupServices(
     IInstalledPrograms Programs,
     IBackupWriter Writer,
     IExtrasFinder Extras,
-    IDeviceReader Devices);
+    IDeviceReader Devices,
+    IWingetPackages? Winget = null);
 
 public enum BackupScreen
 {
@@ -45,6 +47,7 @@ public sealed partial class BackupViewModel : ObservableObject
     private IReadOnlyList<InstalledProgram>? _programs;
     private IReadOnlyList<SavedPrinter>? _printers;
     private IReadOnlyList<string>? _bluetooth;
+    private IReadOnlyList<string>? _wingetPackages;
 
     public BackupViewModel(BackupServices services, BackupEnvironment environment, IDialogService dialogs, IShell shell, IAppLog log, bool dryRun)
     {
@@ -139,6 +142,7 @@ public sealed partial class BackupViewModel : ObservableObject
         FoldersStillLooking = Folders.Count + 1;
 
         var programs = Task.Run(() => _services.Programs.Read());
+        var winget = _services.Winget is null ? Task.FromResult<IReadOnlyList<string>?>(null) : Task.Run(() => _services.Winget.InstalledAsync());
         foreach (var folder in Folders)
         {
             try
@@ -187,6 +191,16 @@ public sealed partial class BackupViewModel : ObservableObject
         catch (Exception ex)
         {
             _log.Error("Couldn't read the printers and Bluetooth devices.", ex);
+        }
+
+        try
+        {
+            _wingetPackages = await winget;
+        }
+        catch (Exception ex)
+        {
+            _log.Error("Couldn't get the list of programs from Windows' installer.", ex);
+            _wingetPackages = null;
         }
 
         var apps = _programs.Count(p => p.Kind == ProgramKind.App);
@@ -305,7 +319,7 @@ public sealed partial class BackupViewModel : ObservableObject
         });
 
         var request = new BackupRequest(drive, scans, _programs ?? [], _environment.PcName, _environment.UserName,
-            _environment.Clock.GetLocalNow(), _environment.AppPath, _printers, _bluetooth);
+            _environment.Clock.GetLocalNow(), _environment.AppPath, _printers, _bluetooth, _wingetPackages);
 
         BackupResult result;
         try

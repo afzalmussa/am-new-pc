@@ -148,6 +148,17 @@ internal sealed class FakeProgramsHere(params string[] names) : IInstalledProgra
     public IReadOnlyList<InstalledProgram> Read() => names.Select(n => new InstalledProgram(n, null, null, ProgramKind.App)).ToList();
 }
 
+internal sealed class FakeWinget(params string[] ids) : IWingetPackages
+{
+    public int Asked { get; private set; }
+
+    public Task<IReadOnlyList<string>?> InstalledAsync(CancellationToken cancellationToken = default)
+    {
+        Asked++;
+        return Task.FromResult<IReadOnlyList<string>?>(ids);
+    }
+}
+
 internal sealed class FakeFinder(params FoundBackup[] backups) : IBackupFinder
 {
     public BackupSearch Find(IEnumerable<string> driveRoots) => new(backups, []);
@@ -203,7 +214,7 @@ internal static class Samples
         """);
 
     public static (AppsViewModel Model, FakeInstaller Installer, FakeDialogs Dialogs, FakeShell Shell) Apps(
-        FakeFinder? finder = null, FakeProgramsHere? here = null, bool dryRun = false)
+        FakeFinder? finder = null, FakeProgramsHere? here = null, bool dryRun = false, FakeWinget? winget = null, AMNewPC.Core.Licensing.LicenceManager? licence = null)
     {
         var installer = new FakeInstaller();
         var dialogs = new FakeDialogs();
@@ -211,8 +222,8 @@ internal static class Samples
         var drives = new FakeDrives();
         drives.Drives.Add(Usb());
         var model = new AppsViewModel(
-            new AppsServices(drives, finder ?? new FakeFinder(), here ?? new FakeProgramsHere(), installer, Catalogue),
-            dialogs, shell, new MemoryLog(), "NEW-PC", dryRun);
+            new AppsServices(drives, finder ?? new FakeFinder(), here ?? new FakeProgramsHere(), installer, Catalogue, winget),
+            dialogs, shell, new MemoryLog(), "NEW-PC", dryRun, licence);
         return (model, installer, dialogs, shell);
     }
 
@@ -234,7 +245,7 @@ internal static class Samples
 
     public static BackupDrive Usb(long free = 32 * GB, string format = "exFAT", string root = @"E:\") => new(root, "SANDISK", free, 64 * GB, format, true);
 
-    public static (BackupViewModel Model, FakeDrives Drives, FakeWriter Writer, FakeDialogs Dialogs, FakeShell Shell) Backup(bool dryRun = false, FakeExtras? extras = null, FakeDevices? devices = null)
+    public static (BackupViewModel Model, FakeDrives Drives, FakeWriter Writer, FakeDialogs Dialogs, FakeShell Shell) Backup(bool dryRun = false, FakeExtras? extras = null, FakeDevices? devices = null, FakeWinget? winget = null)
     {
         var drives = new FakeDrives();
         var writer = new FakeWriter();
@@ -248,7 +259,8 @@ internal static class Samples
                 new FakePrograms(),
                 writer,
                 extras ?? new FakeExtras(),
-                devices ?? new FakeDevices()),
+                devices ?? new FakeDevices(),
+                winget),
             new BackupEnvironment("KITCHEN-PC", "jo", null, TimeProvider.System),
             dialogs,
             shell,

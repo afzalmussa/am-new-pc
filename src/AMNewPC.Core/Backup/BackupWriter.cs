@@ -18,7 +18,8 @@ public sealed record BackupRequest(
     DateTimeOffset When,
     string? AppPath = null,
     IReadOnlyList<SavedPrinter>? Printers = null,
-    IReadOnlyList<string>? BluetoothDevices = null);
+    IReadOnlyList<string>? BluetoothDevices = null,
+    IReadOnlyList<string>? WingetPackages = null);
 
 public enum BackupStage
 {
@@ -251,6 +252,7 @@ public sealed class BackupWriter(IAppLog log, bool dryRun) : IBackupWriter
             Programs = request.Programs,
             Printers = request.Printers,
             BluetoothDevices = request.BluetoothDevices,
+            WingetPackages = request.WingetPackages,
         };
         File.WriteAllText(Path.Combine(destination, BackupManifest.FileName), manifest.ToJson(), new UTF8Encoding(false));
         File.WriteAllText(Path.Combine(destination, ProgramListPage.FileName), ProgramListPage.Build(request.Programs, request.PcName, request.When), new UTF8Encoding(false));

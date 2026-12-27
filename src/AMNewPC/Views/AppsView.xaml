@@ -63,6 +63,40 @@
                     </StackPanel>
                 </Border>
 
+                <!-- The old PC's programs that Windows' installer recognised (Pro) -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding HasOldPcPrograms, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="More programs from your old PC" Style="{StaticResource SubheadingText}" VerticalAlignment="Center" />
+                            <Border Style="{StaticResource ProBadge}" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="Pro" FontWeight="Bold" FontSize="14" Foreground="{StaticResource MintBrush}" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="{Binding ReinstallText}" Style="{StaticResource BodyText}" Margin="0,8,0,14" />
+                        <ItemsControl ItemsSource="{Binding OldPcPrograms}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:ReinstallChoiceViewModel}">
+                                    <CheckBox Style="{StaticResource ChoiceCheckBox}" IsChecked="{Binding IsChecked}" IsEnabled="{Binding CanTick}"
+                                              Margin="0,0,0,10" AutomationProperties.Name="{Binding Name}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Detail}" Style="{StaticResource MutedText}" FontSize="15" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </CheckBox>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding LeftOffText}" Style="{StaticResource MutedText}" Margin="0,4,0,0"
+                                   Visibility="{Binding HasLeftOffText, Converter={StaticResource BoolToVisibility}}" />
+                        <Button Content="Get Pro or enter a licence key" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,14,0,0"
+                                Command="{Binding GetProCommand}" Visibility="{Binding ShowGetPro, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding HasNoReinstallList, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="{Binding NoReinstallListText}" Style="{StaticResource MutedText}" />
+                </Border>
+
                 <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding HasOtherPrograms, Converter={StaticResource BoolToVisibility}}">
                     <StackPanel>
                         <TextBlock Text="Other programs from your old PC" Style="{StaticResource SubheadingText}" />

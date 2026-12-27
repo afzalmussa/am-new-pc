@@ -104,6 +104,18 @@ public class BackupViewModelTests
     }
 
     [Fact]
+    public async Task Notes_the_programs_Windows_installer_recognises_so_Pro_can_reinstall_them()
+    {
+        var (model, drives, writer, _, _) = Samples.Backup(winget: new FakeWinget("Spotify.Spotify", "Obsidian.Obsidian"));
+        drives.Drives.Add(Samples.Usb());
+        await model.LoadAsync();
+
+        await model.StartCommand.ExecuteAsync(null);
+
+        Assert.Equal(["Spotify.Spotify", "Obsidian.Obsidian"], writer.Request!.WingetPackages);
+    }
+
+    [Fact]
     public async Task Backs_up_only_the_ticked_folders_with_the_programs_list()
     {
         var (model, drives, writer, _, _) = Samples.Backup();
