@@ -159,7 +159,12 @@ These are built into the code, not just the screens.
 
 **Tested** in Core over a real connection on one PC (codes match, a changed message is caught, a non-AM New PC connection is turned away, only offered files are sent, stop, refuse, connection lost, the received backup is found by the Unpack search), and in the UI tests with both windows talking to each other. The CI runner can't test two real PCs, so that's in TESTING.md.
 
+## Phase 8: release
+
+**Workflow.** Copied from AM Keep Safe: pushing a `v*` tag, or publishing a release with a new tag on the Releases page, runs every test, builds the single-file `AMNewPC.exe` with the version from the tag, writes its SHA-256 and attaches both to the release. It can be run by hand for an existing tag. Releases are created by AM Software on GitHub, not from here. The checklist is in `docs/releasing.md`, with the Pro key, the one-click reinstall and a two-PC transfer first, because those haven't been tried on real PCs yet. Notes for each version are in `docs/release-notes.md`.
+
 ## Open questions
 
-- Store apps (from the Microsoft Store) aren't in the programs list yet. Phase 4 can read them through winget.
+- Store apps (from the Microsoft Store) aren't in the programs list yet, and aren't reinstalled. `winget export` could include the `msstore` source, which needs the person to agree to the Store's terms first.
+- The app isn't code-signed, so SmartScreen warns on first open.
 - An external hard drive and a second internal drive both show as "Hard drive". Telling them apart needs the drive's bus type, which could be added if customers pick the wrong one.

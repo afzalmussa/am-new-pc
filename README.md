@@ -8,9 +8,9 @@ AM New PC helps you move to a new Windows PC. It copies your files onto a USB dr
 
 It's made by [AM Software](https://www.amsoftware.uk), a small computer repair business.
 
-> AM New PC is being built in stages. This version can back up an old PC, including email files, the wallpaper, game saves and bookmarks, unpack the backup onto a new one, install your apps on it, and help you set up printers, Bluetooth devices and drivers.
+**[Download AMNewPC.exe](https://github.com/afzalmussa/am-new-pc/releases/latest/download/AMNewPC.exe)**, the latest version. There's nothing to install: open it on the old PC first.
 
-## What it does now
+## What it does
 
 - **Backs up your folders.** Desktop, Documents, Pictures, Music, Videos and Downloads. The Desktop comes first, because that's where most people keep their photos and letters.
 - **Brings the extras too.** Outlook email files, the picture on your desktop, game saves, and your bookmarks from Edge, Chrome and Firefox. Bookmarks are saved as files any web browser can bring in, with a short guide.
@@ -40,7 +40,7 @@ It's made by [AM Software](https://www.amsoftware.uk), a small computer repair b
 ## Using it
 
 1. Plug in a USB drive or external hard drive.
-2. Open `AMNewPC.exe`. There's nothing to install.
+2. Open `AMNewPC.exe` on the old PC. There's nothing to install.
 3. Untick any folders you don't want, choose the drive, and click **Start backup**.
 4. When it says it's finished, you can unplug the drive.
 
@@ -48,7 +48,10 @@ A copy of AM New PC is put on the drive next to your backups, ready for the new 
 
 1. Plug in the drive and open `AM New PC backups\AMNewPC.exe` from it.
 2. It opens on **Unpack on this PC** and finds the backup. Untick any folders you don't want.
-3. Click **Copy my files**. When it's finished, open the old PC's programs list to see what to install again.
+3. Click **Copy my files**.
+4. Then go to **Pick your apps** to install your apps again, and **Set up my PC** for printers, Bluetooth devices and drivers.
+
+With AM New PC Pro on the new PC, you can skip the drive: click **Receive from my old PC** on the new PC's Unpack tab, then **Send to my new PC** on the old PC's Back up tab, and check both show the same code.
 
 ### The warning you'll see when you open it
 
@@ -73,7 +76,7 @@ dotnet publish src/AMNewPC -c Release -o publish
 
 Start with `--dry-run` to see what a backup would do without writing anything to the drive.
 
-Design decisions are in [docs/design.md](docs/design.md). How to try each version by hand is in [TESTING.md](TESTING.md).
+Design decisions are in [docs/design.md](docs/design.md). How to try each version by hand is in [TESTING.md](TESTING.md). How to publish a release is in [docs/releasing.md](docs/releasing.md), with the notes for each version in [docs/release-notes.md](docs/release-notes.md).
 
 ## Licence
 
