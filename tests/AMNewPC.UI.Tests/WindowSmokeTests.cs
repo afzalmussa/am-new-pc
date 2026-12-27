@@ -42,9 +42,10 @@ public class WindowSmokeTests
             content.Arrange(new Rect(0, 0, 1040, 760));
             content.UpdateLayout();
 
-            Assert.Equal(["Back up this PC"], FindAll<TabItem>(window).Select(t => t.Header?.ToString()));
-            Assert.Contains(FindAll<CheckBox>(window), c => c.IsChecked == true);
-            Assert.Contains(FindAll<RadioButton>(window), r => r.IsChecked == true);
+            // A window that isn't on screen has no template of its own, so search from its content.
+            Assert.Equal(["Back up this PC"], FindAll<TabItem>(content).Select(t => t.Header?.ToString()));
+            Assert.Contains(FindAll<CheckBox>(content), c => c.IsChecked == true);
+            Assert.Contains(FindAll<RadioButton>(content), r => r.IsChecked == true);
         });
     }
 
