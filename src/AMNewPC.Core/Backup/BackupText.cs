@@ -180,5 +180,8 @@ public static class BackupText
     public static string Count(long n, string singular) =>
         n == 1 ? $"1 {singular}" : $"{n.ToString("N0", English)} {Plural(singular)}";
 
+    public static string Count(long n, string singular, string plural) =>
+        n == 1 ? $"1 {singular}" : $"{n.ToString("N0", English)} {plural}";
+
     private static string Plural(string word) => word.EndsWith('y') && !word.EndsWith("ey") ? word[..^1] + "ies" : word + "s";
 }

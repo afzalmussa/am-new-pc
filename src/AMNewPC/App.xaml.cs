@@ -66,6 +66,22 @@ public partial class App : Application
         var shell = new WindowsShell(_log);
         var dialogs = new DialogService();
 
+        // Checking a licence sends only the key, AM Software's Polar organisation id and a random
+        // id for this PC's activation. Nothing about the PC or its files.
+        var settings = AppSettings.LoadEmbedded();
+        var polar = settings.Polar ?? new PolarSettings();
+        var licence = new LicenceManager(
+            new PolarLicenceService(PolarLicenceService.CreateHttpClient(polar), polar),
+            new DpapiLicenceStore(AppPaths.Licence),
+            _log,
+            DeveloperMode.IsOn());
+        _log.Info($"Licence: {licence.Current.State}.");
+        dialogs.Licence = new LicenceViewModel(licence, dialogs, shell, settings);
+
+        // winget, Windows' own installer. It lists which installed programs it recognises (reading only) and,
+        // on Pick your apps, installs what the person ticked once they've confirmed.
+        var winget = new WingetInstaller(_log, AppPaths.DataRoot);
+
         // Everything here only reads from this PC. The backup writer only writes to the chosen drive.
         var extras = new WindowsExtraLocations(new WindowsRegistryReader(), _log);
         var devices = new DeviceReader(new WindowsRegistryReader(), _log);
@@ -77,7 +93,8 @@ public partial class App : Application
                 new InstalledProgramReader(new WindowsRegistryReader(), _log),
                 new BackupWriter(_log, options.DryRun),
                 new ExtrasFinder(extras, new FolderScanner(_log), _log, Path.Combine(AppPaths.DataRoot, "Bookmarks to copy")),
-                devices),
+                devices,
+                winget),
             new BackupEnvironment(Environment.MachineName, Environment.UserName, Environment.ProcessPath, TimeProvider.System),
             dialogs,
             shell,
@@ -106,13 +123,15 @@ public partial class App : Application
                 new WindowsDriveList(_log),
                 new BackupFinder(_log),
                 new InstalledProgramReader(new WindowsRegistryReader(), _log),
-                new WingetInstaller(_log),
-                AppCatalogue.BuiltIn()),
+                winget,
+                AppCatalogue.BuiltIn(),
+                winget),
             dialogs,
             shell,
             _log,
             Environment.MachineName,
-            options.DryRun);
+            options.DryRun,
+            licence);
 
         // Set up my PC only reads, and opens Windows Settings pages when the person clicks.
         var setup = new SetupViewModel(
@@ -120,18 +139,6 @@ public partial class App : Application
             shell,
             _log,
             Environment.MachineName);
-
-        // Checking a licence sends only the key, AM Software's Polar organisation id and a random
-        // id for this PC's activation. Nothing about the PC or its files.
-        var settings = AppSettings.LoadEmbedded();
-        var polar = settings.Polar ?? new PolarSettings();
-        var licence = new LicenceManager(
-            new PolarLicenceService(PolarLicenceService.CreateHttpClient(polar), polar),
-            new DpapiLicenceStore(AppPaths.Licence),
-            _log,
-            DeveloperMode.IsOn());
-        _log.Info($"Licence: {licence.Current.State}.");
-        dialogs.Licence = new LicenceViewModel(licence, dialogs, shell, settings);
 
         var viewModel = new MainViewModel(_log, shell, options, backup, unpack, apps, setup, licence, dialogs, settings);
         viewModel.FollowLicence();

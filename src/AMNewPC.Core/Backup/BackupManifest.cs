@@ -39,6 +39,13 @@ public sealed record BackupManifest
     /// <summary>The names of Bluetooth devices paired with the old PC. Missing in backups before version 0.5.</summary>
     public IReadOnlyList<string>? BluetoothDevices { get; init; }
 
+    /// <summary>
+    /// The exact winget ids of the old PC's programs, as winget itself matched them, so they can be
+    /// reinstalled without guessing from names. Missing in backups before version 0.7, and when the old PC
+    /// hasn't got winget.
+    /// </summary>
+    public IReadOnlyList<string>? WingetPackages { get; init; }
+
     public static readonly JsonSerializerOptions JsonOptions = new()
     {
         WriteIndented = true,

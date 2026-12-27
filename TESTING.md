@@ -104,3 +104,17 @@ Get Pro stays hidden until a Pro feature works, so to test a real key make one i
 7. **Offline.** Switch off the internet, enter the key again and check it turns down calmly without saying the key is wrong.
 8. **Log.** **View log** shows "Licence: Free." near the top, and the key is never written out in full.
 9. **Everything still free.** Back up, Unpack, Pick your apps and Set up my PC all work as in 0.5.
+
+## Version 0.7 (phase 7, part 1): reinstall the old PC's programs (Pro)
+
+On the old PC, have a few everyday programs that aren't on the Pick your apps list (Spotify, Notepad++, Audacity, say). Make a new backup with this version. It can take a minute longer to say how many programs it found, while Windows' installer lists them.
+
+1. **Noted.** Open the backup's `backup-details.json` on the drive. Near the end, `wingetPackages` lists ids such as `Spotify.Spotify`.
+2. **Get Pro.** The header now shows **Get Pro**, which opens the Polar checkout page.
+3. **Free version.** On the new PC, open **Pick your apps**. Under the app list, **More programs from your old PC** lists the programs with what each one installs. The ticks can't be changed, the text gives the price, and **Get Pro or enter a licence key** opens the licence window. Clicking **Install my apps** installs only the apps ticked in the list above.
+4. **Pro.** Enter a Pro key. Without closing the app, the ticks on the card can now be changed. Untick one.
+5. **Check the matches.** Each line's name matches a program you had, and the id under it is the right program. Note any that look wrong.
+6. **Install.** Click **Install my apps**. The question lists every program by name. Click **Install**. The unticked one isn't installed, and the others appear in the Start menu.
+7. **Left off.** If the old PC had TeamViewer or AnyDesk, the card says it isn't reinstalled and why. Visual C++, Edge and Intel or Realtek tools aren't listed.
+8. **Already here.** Click **Back to the list**. Programs just installed are greyed out as already on this PC.
+9. **Older backup.** With a 0.6 backup plugged in, the card isn't shown, and a short note says to back up the old PC again with this version.

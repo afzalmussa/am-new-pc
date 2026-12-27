@@ -19,7 +19,7 @@ It's made by [AM Software](https://www.amsoftware.uk), a small computer repair b
 - **Unpacks onto the new PC.** Your Desktop goes back to the new PC's Desktop, Documents to Documents, and so on. Every file is checked against the fingerprint taken on the old PC. If a different file already has the same name, the copy gets "(from old PC)" added to its name instead of replacing it. Files that are already there are left alone, so unpacking twice is harmless.
 - **Installs your apps.** Pick your apps lists over 40 popular free apps, such as browsers, VLC, Zoom, LibreOffice and Steam. The ones that were on your old PC are ticked for you. They're installed one after the other, straight from each maker, using winget, Windows' own installer.
 - **Helps set up the rest.** Set up my PC lists the old PC's printers and Bluetooth devices with how to add each one, shows any part of the new PC that needs a driver, points you to Windows Update and the PC maker's own site, and ends with a checklist. It opens the right page of Windows Settings, and never changes settings itself.
-- **Pro, coming soon.** AM New PC Pro is a one-off payment of £39.99, with no subscription. It will add reinstalling the old PC's programs in one click and moving everything over your home network. Everything listed above stays free.
+- **Reinstalls your other programs too, with Pro.** Windows' own installer notes which of the old PC's programs it recognises exactly. On the new PC they're listed on Pick your apps for you to check, and AM New PC Pro installs the ones you leave ticked in one go. Pro is a one-off payment of £39.99, with no subscription. Moving everything over your home network is coming to Pro next. Everything else listed here is free.
 - **Works as a backup on its own.** You don't need a new PC to use it. The backup is a normal folder, so you can open your files from any PC.
 
 ## Is it safe to use?
@@ -32,6 +32,7 @@ It's made by [AM Software](https://www.amsoftware.uk), a small computer repair b
 - It never reads, copies or asks for passwords.
 - Checking a Pro licence sends only the key and a random name for the PC to Polar, AM Software's payment provider. Nothing about your files.
 - It only installs apps you've ticked, after you've seen the list and clicked Install. It never removes or changes apps already on the PC.
+- It never reinstalls remote control programs such as TeamViewer or AnyDesk, which scammers often ask people to install, or drivers made for the old PC.
 - Everything it does goes in a log you can open with **View log**. The logs are kept in `%LocalAppData%\AMSoftware\NewPC\logs`.
 
 ## Using it
