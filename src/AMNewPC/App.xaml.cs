@@ -4,6 +4,7 @@ using AMNewPC.Core.Backup;
 using AMNewPC.Core.Configuration;
 using AMNewPC.Core.Logging;
 using AMNewPC.Core.Programs;
+using AMNewPC.Core.Unpack;
 using AMNewPC.Services;
 using AMNewPC.ViewModels;
 using AMNewPC.Views;
@@ -70,11 +71,41 @@ public partial class App : Application
             _log,
             options.DryRun);
 
-        var viewModel = new MainViewModel(_log, shell, options, backup);
+        // Unpacking only reads from the drive and only adds files to this PC's folders. It never replaces or deletes anything.
+        var folders = new WindowsFolderSource(_log);
+        var unpack = new UnpackViewModel(
+            new UnpackServices(
+                new WindowsDriveList(_log),
+                new BackupFinder(_log),
+                folders,
+                new UnpackPlanner(_log),
+                new UnpackWriter(_log, options.DryRun),
+                new DriveFreeSpace()),
+            dialogs,
+            shell,
+            _log,
+            options.DryRun);
+
+        var viewModel = new MainViewModel(_log, shell, options, backup, unpack);
         var window = new MainWindow { DataContext = viewModel };
         MainWindow = window;
         window.Closing += (_, args) =>
         {
+            if (unpack.IsRunning && !dialogs.Confirm(
+                    "Stop copying and close?",
+                    "Your files haven't all been copied yet. If you close AM New PC now, the rest won't be copied. You can start again later and files already copied are left as they are.",
+                    "Stop and close",
+                    "Keep going"))
+            {
+                args.Cancel = true;
+                return;
+            }
+
+            if (unpack.IsRunning)
+            {
+                unpack.StopCommand.Execute(null);
+            }
+
             if (backup.IsRunning && !dialogs.Confirm(
                     "Stop the backup and close?",
                     "The backup hasn't finished. If you close AM New PC now, the backup on the drive will be incomplete. Nothing on this PC will be changed.",
@@ -92,6 +123,16 @@ public partial class App : Application
         };
         window.ContentRendered += async (_, _) =>
         {
+            try
+            {
+                await unpack.LoadAsync();
+                viewModel.ChooseStartingTab(Environment.MachineName);
+            }
+            catch (Exception ex)
+            {
+                _log.Error("Couldn't get the Unpack screen ready.", ex);
+            }
+
             try
             {
                 await backup.LoadAsync();

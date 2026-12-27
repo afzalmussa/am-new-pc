@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using AMNewPC.Core.Files;
 using AMNewPC.Core.Backup;
 using AMNewPC.Core.Programs;
 using AMNewPC.Tests.Support;
@@ -228,7 +229,7 @@ public sealed class BackupWriterTests : IDisposable
         var target = _temp.Combine("USB", "a.txt");
         File.WriteAllText(target + ".partial", "in the way");
 
-        Assert.Throws<IOException>(() => BackupWriter.CopyFile(source, target, DateTime.UtcNow, default));
+        Assert.Throws<IOException>(() => SafeCopy.Copy(source, target, DateTime.UtcNow, default));
         Assert.Equal("in the way", File.ReadAllText(target + ".partial"));
     }
 

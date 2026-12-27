@@ -4,23 +4,25 @@
 
 # AM New PC
 
-AM New PC helps you move to a new Windows PC. It copies your files onto a USB drive or external hard drive, checks every copy against the original, and saves a list of the programs you had installed so you know what to put on the new PC. Nothing on your old PC is ever changed or deleted.
+AM New PC helps you move to a new Windows PC. It copies your files onto a USB drive or external hard drive, checks every copy against the original, and saves a list of the programs you had installed. On the new PC, it puts your files back into the same folders and checks them again. Nothing on your old PC is ever changed or deleted, and nothing on the new PC is ever replaced.
 
 It's made by [AM Software](https://www.amsoftware.uk), a small computer repair business.
 
-> AM New PC is being built in stages. This version can back up an old PC. Unpacking onto the new PC, bookmarks, email, installing apps and help with printers come in later versions.
+> AM New PC is being built in stages. This version can back up an old PC and unpack the backup onto a new one. Bookmarks, email, installing apps and help with printers come in later versions.
 
 ## What it does now
 
 - **Backs up your folders.** Desktop, Documents, Pictures, Music, Videos and Downloads. The Desktop comes first, because that's where most people keep their photos and letters.
 - **Checks every file.** Each copy is read back from the drive and compared with the original. Anything that couldn't be copied is listed with the reason.
 - **Lists your programs.** Programs can't be copied like files, so a list of them is saved with the backup as a page you can open and print on any PC.
+- **Unpacks onto the new PC.** Your Desktop goes back to the new PC's Desktop, Documents to Documents, and so on. Every file is checked against the fingerprint taken on the old PC. If a different file already has the same name, the copy gets "(from old PC)" added to its name instead of replacing it. Files that are already there are left alone, so unpacking twice is harmless.
 - **Works as a backup on its own.** You don't need a new PC to use it. The backup is a normal folder, so you can open your files from any PC.
 
 ## Is it safe to use?
 
 - It only reads from your PC. Nothing on it is changed, moved or deleted.
 - It never replaces anything on the drive. Each backup goes in a new folder of its own.
+- It never replaces anything on the new PC, and never changes the backup while unpacking.
 - It checks the drive has room before it starts, and tells you if a file is too big for how the drive is set up.
 - It never asks for administrator permission, so it always backs up the files of the person using the PC.
 - It never reads, copies or asks for passwords.
@@ -33,7 +35,11 @@ It's made by [AM Software](https://www.amsoftware.uk), a small computer repair b
 3. Untick any folders you don't want, choose the drive, and click **Start backup**.
 4. When it says it's finished, you can unplug the drive.
 
-A copy of AM New PC is put on the drive next to your backups, ready for the new PC.
+A copy of AM New PC is put on the drive next to your backups, ready for the new PC. On the new PC:
+
+1. Plug in the drive and open `AM New PC backups\AMNewPC.exe` from it.
+2. It opens on **Unpack on this PC** and finds the backup. Untick any folders you don't want.
+3. Click **Copy my files**. When it's finished, open the old PC's programs list to see what to install again.
 
 ### The warning you'll see when you open it
 

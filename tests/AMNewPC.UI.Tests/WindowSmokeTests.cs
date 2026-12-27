@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using AMNewPC.Core.Configuration;
+using AMNewPC.Core.Unpack;
 using AMNewPC.ViewModels;
 using AMNewPC.Views;
 
@@ -36,16 +37,44 @@ public class WindowSmokeTests
         await WpfHost.RunAsync(async () =>
         {
             await backup.LoadAsync();
-            var window = new MainWindow { DataContext = new MainViewModel(new MemoryLog(), new FakeShell(), AppOptions.Default, backup) };
+            var unpack = new UnpackViewModel(
+                new UnpackServices(drives, new BackupFinder(new MemoryLog()), new FakeFolders(Samples.Desktop), new UnpackPlanner(new MemoryLog()),
+                    new UnpackWriter(new MemoryLog(), false), new FixedFreeSpace(null)),
+                new FakeDialogs(), new FakeShell(), new MemoryLog(), false);
+            await unpack.LoadAsync();
+            var window = new MainWindow { DataContext = new MainViewModel(new MemoryLog(), new FakeShell(), AppOptions.Default, backup, unpack) };
             var content = (FrameworkElement)window.Content;
             content.Measure(new Size(1040, 760));
             content.Arrange(new Rect(0, 0, 1040, 760));
             content.UpdateLayout();
 
             // A window that isn't on screen has no template of its own, so search from its content.
-            Assert.Equal(["Back up this PC"], FindAll<TabItem>(content).Select(t => t.Header?.ToString()));
+            Assert.Equal(["Back up this PC", "Unpack on this PC"], FindAll<TabItem>(content).Select(t => t.Header?.ToString()));
             Assert.Contains(FindAll<CheckBox>(content), c => c.IsChecked == true);
             Assert.Contains(FindAll<RadioButton>(content), r => r.IsChecked == true);
+        });
+    }
+
+    [Fact]
+    public async Task Unpack_screen_loads_in_every_state()
+    {
+        await WpfHost.RunAsync(async () =>
+        {
+            var unpack = new UnpackViewModel(
+                new UnpackServices(new FakeDrives(), new BackupFinder(new MemoryLog()), new FakeFolders(Samples.Desktop), new UnpackPlanner(new MemoryLog()),
+                    new UnpackWriter(new MemoryLog(), false), new FixedFreeSpace(null)),
+                new FakeDialogs(), new FakeShell(), new MemoryLog(), false);
+            var view = new UnpackView { DataContext = unpack };
+            foreach (var screen in new Func<Task>[] { () => Task.CompletedTask, unpack.LoadAsync })
+            {
+                await screen();
+                view.Measure(new Size(1040, 760));
+                view.Arrange(new Rect(0, 0, 1040, 760));
+                view.UpdateLayout();
+            }
+
+            Assert.True(unpack.HasNoBackups);
+            Assert.Contains(FindAll<Button>(view), b => (b.Content as string) == "Look again");
         });
     }
 

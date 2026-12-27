@@ -133,3 +133,32 @@ internal static class Samples
         return (model, drives, writer, dialogs, shell);
     }
 }
+
+internal sealed class TempFolder : IDisposable
+{
+    public TempFolder()
+    {
+        Path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "amnewpc-ui-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(Path);
+    }
+
+    public string Path { get; }
+
+    public string Combine(params string[] parts) => System.IO.Path.Combine([Path, .. parts]);
+
+    public void Dispose()
+    {
+        try
+        {
+            Directory.Delete(Path, recursive: true);
+        }
+        catch (IOException)
+        {
+        }
+    }
+}
+
+internal sealed class FixedFreeSpace(long? free) : AMNewPC.Core.Unpack.IFreeSpace
+{
+    public long? FreeBytes(string path) => free;
+}

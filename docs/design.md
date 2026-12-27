@@ -49,6 +49,26 @@ These are built into the code, not just the screens.
 
 **Problems during a backup.** A file that can't be read (open in another program, not allowed, gone) is listed with the reason and the rest carries on. A full or unplugged drive stops the backup and says so.
 
+## Phase 2: Unpack
+
+**Finding backups.** Every drive the backup screen offers is searched for `AM New PC backups\*\backup-details.json`. Backups that didn't finish (the "didn't finish" note is there, or the details file says so), that have no readable details file, or that were made by a newer version are left out, with a note saying how many and why. Newest first.
+
+**Which tab it opens on.** If a backup from a PC with a different name is plugged in, the app opens on Unpack, because this is almost certainly the new PC. Otherwise it opens on Back up.
+
+**Where files go.** Each backed-up folder goes into the same kind of folder on this PC (Desktop to Desktop and so on), wherever Windows keeps it, OneDrive included. A folder this PC hasn't got is shown greyed out.
+
+**Never replacing anything.** Decided before copying, in `UnpackPlanner`: if the very same file (same size and fingerprint) is already there, it's left alone. If a different file has the name, the copy gets "(from old PC)" added, then "(from old PC 2)" and so on. Writing still uses `CreateNew`, so a file that appears between planning and copying is caught and the copy gets a free name instead. Unpacking twice copies nothing twice.
+
+**Checking.** Each file is fingerprinted as it's read from the drive and compared with the fingerprint taken on the old PC, which catches a damaged drive. Then the copy on this PC is read back and compared. A copy that fails either check is removed (it's one the app just made, never one of the person's files) and listed with the reason.
+
+**Paths in the details file.** A path that's rooted, contains `..` or a drive letter is never followed. The details file is only written by AM New PC, but a damaged or edited one mustn't be able to write outside the person's folders.
+
+**Space.** Needs the files plus 100 MB free on the drive the first chosen folder is on.
+
+**Stopping and closing.** Stopping finishes the current file and leaves everything copied so far. Starting again treats those as already there. Closing the window while copying asks first, with **Keep going** as the default.
+
+**Not in phase 2.** Undoing an unpack. Every file it adds is named in the log, and nothing is replaced, so there's nothing that needs putting back, but an undo button could remove the added files later if customers want it.
+
 ## Open questions
 
 - Store apps (from the Microsoft Store) aren't in the programs list yet. Phase 4 can read them through winget.

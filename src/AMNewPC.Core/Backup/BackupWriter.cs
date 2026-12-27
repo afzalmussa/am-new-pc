@@ -1,7 +1,7 @@
 using System.Globalization;
-using System.Security.Cryptography;
 using System.Text;
 using AMNewPC.Core.Configuration;
+using AMNewPC.Core.Files;
 using AMNewPC.Core.Logging;
 using AMNewPC.Core.Programs;
 
@@ -69,15 +69,6 @@ public sealed class BackupWriter(IAppLog log, bool dryRun) : IBackupWriter
     public const string NotFinishedFileName = "This backup didn't finish.txt";
     public const string ReadMeFileName = "About this backup.txt";
 
-    private const int BufferSize = 1024 * 1024;
-
-    // Windows error codes for a full drive, and for a drive that's gone (unplugged).
-    private const int DiskFull = unchecked((int)0x80070070);
-    private const int HandleDiskFull = unchecked((int)0x80070027);
-    private const int DeviceNotReady = unchecked((int)0x80070015);
-    private const int DeviceRemoved = unchecked((int)0x80070037);
-    private const int SharingViolation = unchecked((int)0x80070020);
-    private const int LockViolation = unchecked((int)0x80070021);
 
     public Task<BackupResult> RunAsync(BackupRequest request, IProgress<BackupProgress>? progress, CancellationToken cancellationToken) =>
         Task.Run(() => Run(request, progress, cancellationToken), CancellationToken.None);
@@ -141,7 +132,7 @@ public sealed class BackupWriter(IAppLog log, bool dryRun) : IBackupWriter
 
             try
             {
-                var hash = CopyFile(file.FullPath, target, file.LastWriteUtc, cancellationToken);
+                var hash = SafeCopy.Copy(file.FullPath, target, file.LastWriteUtc, cancellationToken);
                 copied.Add((scan, file, target, hash));
                 bytesDone += file.Size;
             }
@@ -180,7 +171,7 @@ public sealed class BackupWriter(IAppLog log, bool dryRun) : IBackupWriter
                 try
                 {
                     var info = new FileInfo(target);
-                    if (info.Length != file.Size || HashFile(target, cancellationToken) != hash)
+                    if (info.Length != file.Size || SafeCopy.Hash(target, cancellationToken) != hash)
                     {
                         log.Warning($"The copy of {file.FullPath} at {target} didn't match the original.");
                         problems.Add(new FileProblem(scan.Folder.Name, file.RelativePath, BackupText.ProblemDidNotMatch));
@@ -241,65 +232,6 @@ public sealed class BackupWriter(IAppLog log, bool dryRun) : IBackupWriter
         }
 
         return new BackupResult(outcome, destination, copied.Count, checkedOk.Count, bytesDone, problems, false);
-    }
-
-    /// <returns>The original's fingerprint.</returns>
-    internal static string CopyFile(string source, string target, DateTime lastWriteUtc, CancellationToken cancellationToken)
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-        var partial = target + ".partial";
-        var madePartial = false;
-        try
-        {
-            string hash;
-            using (var input = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, BufferSize, FileOptions.SequentialScan))
-            // CreateNew: if anything is already there, stop rather than overwrite it.
-            using (var output = new FileStream(partial, FileMode.CreateNew, FileAccess.Write, FileShare.None, BufferSize))
-            using (var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256))
-            {
-                madePartial = true;
-                var buffer = new byte[BufferSize];
-                int read;
-                while ((read = input.Read(buffer, 0, buffer.Length)) > 0)
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-                    sha.AppendData(buffer, 0, read);
-                    output.Write(buffer, 0, read);
-                }
-
-                output.Flush(flushToDisk: true);
-                hash = Convert.ToHexStringLower(sha.GetHashAndReset());
-            }
-
-            File.Move(partial, target, overwrite: false);
-            TrySetTime(target, lastWriteUtc);
-            return hash;
-        }
-        catch
-        {
-            // Only tidy up a half-written copy this backup made. Anything that was already there is left alone.
-            if (madePartial)
-            {
-                TryDelete(partial);
-            }
-
-            throw;
-        }
-    }
-
-    internal static string HashFile(string path, CancellationToken cancellationToken)
-    {
-        using var input = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, BufferSize, FileOptions.SequentialScan);
-        using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        var buffer = new byte[BufferSize];
-        int read;
-        while ((read = input.Read(buffer, 0, buffer.Length)) > 0)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            sha.AppendData(buffer, 0, read);
-        }
-
-        return Convert.ToHexStringLower(sha.GetHashAndReset());
     }
 
     private void WriteExtras(BackupRequest request, string destination, IReadOnlyList<ManifestFile> files, bool complete)
@@ -364,33 +296,9 @@ public sealed class BackupWriter(IAppLog log, bool dryRun) : IBackupWriter
         UnauthorizedAccessException => BackupText.ProblemNotAllowed,
         FileNotFoundException or DirectoryNotFoundException => BackupText.ProblemGone,
         PathTooLongException => BackupText.ProblemNameTooLong,
-        IOException io when io.HResult is SharingViolation or LockViolation => BackupText.ProblemInUse,
+        IOException io when SafeCopy.IsInUse(io) => BackupText.ProblemInUse,
         _ => BackupText.ProblemCouldNotCopy,
     };
 
-    private static bool IsDriveGone(Exception ex) =>
-        ex.HResult is DiskFull or HandleDiskFull or DeviceNotReady or DeviceRemoved;
-
-    private static void TrySetTime(string path, DateTime lastWriteUtc)
-    {
-        try
-        {
-            File.SetLastWriteTimeUtc(path, lastWriteUtc);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentOutOfRangeException)
-        {
-            // The file is copied and checked either way. Only the date shown in File Explorer differs.
-        }
-    }
-
-    private static void TryDelete(string path)
-    {
-        try
-        {
-            File.Delete(path);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-        }
-    }
+    private static bool IsDriveGone(Exception ex) => SafeCopy.IsDriveGone(ex);
 }

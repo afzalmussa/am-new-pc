@@ -7,8 +7,11 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace AMNewPC.ViewModels;
 
-public sealed partial class MainViewModel(IAppLog log, IShell shell, AppOptions options, BackupViewModel backup) : ObservableObject
+public sealed partial class MainViewModel(IAppLog log, IShell shell, AppOptions options, BackupViewModel backup, UnpackViewModel unpack) : ObservableObject
 {
+    public const int BackUpTab = 0;
+    public const int UnpackTab = 1;
+
     public const string WebsiteAddress = "https://www.amsoftware.uk";
 
     public string ProductName => AppInfo.ProductName;
@@ -19,6 +22,25 @@ public sealed partial class MainViewModel(IAppLog log, IShell shell, AppOptions 
 
     /// <summary>The Back up tab.</summary>
     public BackupViewModel Backup { get; } = backup;
+
+    /// <summary>The Unpack tab.</summary>
+    public UnpackViewModel Unpack { get; } = unpack;
+
+    [ObservableProperty]
+    private int _selectedTab;
+
+    /// <summary>
+    /// Opens on the Unpack tab when a backup from another PC is plugged in, because then this is
+    /// almost certainly the new PC.
+    /// </summary>
+    public void ChooseStartingTab(string thisPcName)
+    {
+        if (Unpack.Backups.Any(b => !string.Equals(b.Backup.Manifest.PcName, thisPcName, StringComparison.OrdinalIgnoreCase)))
+        {
+            log.Info("A backup from another PC is plugged in, so AM New PC opened on the Unpack tab.");
+            SelectedTab = UnpackTab;
+        }
+    }
 
     [RelayCommand]
     private void OpenWebsite() => shell.OpenWebsite(WebsiteAddress);

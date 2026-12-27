@@ -45,9 +45,13 @@
                        Text="Test mode is on. The app will show what it would do, but nothing will be copied to the drive." />
         </Border>
 
-        <TabControl Grid.Row="2" Style="{StaticResource MainTabControl}" ItemContainerStyle="{StaticResource MainTabItem}">
+        <TabControl Grid.Row="2" Style="{StaticResource MainTabControl}" ItemContainerStyle="{StaticResource MainTabItem}"
+                    SelectedIndex="{Binding SelectedTab}">
             <TabItem Header="Back up this PC" AutomationProperties.Name="Back up this PC">
                 <views:BackupView DataContext="{Binding Backup}" />
+            </TabItem>
+            <TabItem Header="Unpack on this PC" AutomationProperties.Name="Unpack on this PC">
+                <views:UnpackView DataContext="{Binding Unpack}" />
             </TabItem>
         </TabControl>
 
