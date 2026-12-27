@@ -86,8 +86,21 @@ On the old PC, have at least one printer added and one Bluetooth device paired. 
 5. **Bluetooth listed.** The old PC's Bluetooth devices are listed by name.
 6. **Buttons.** **Add printers**, **Add Bluetooth device**, **Windows Update** and **Optional updates** each open the right page of Settings.
 7. **Drivers.** If Device Manager shows a yellow mark on anything, that part is listed with what it needs. Otherwise the screen says every part has what it needs.
-8. **Maker.** The Drivers box names the PC's maker and model (or the motherboard on a PC someone built). **Maker's support website** opens the maker's site in the browser. Check it opens a real page for Dell, HP, Lenovo, ASUS, Acer, MSI, Gigabyte or ASRock if you have one to hand.
+8. **Maker.** The Drivers box names the PC's maker and model (or the motherboard on a PC someone built). **Maker's support website** opens the maker's site in the browser. Check it opens a real page for Dell, HP, Lenovo, ASUS, Acer, MSI, Gigabyte or ASRock if you have one to hand. Acer, Gigabyte and ASRock open their UK support pages.
 9. **Older backup.** With a 0.4 backup plugged in, printers and Bluetooth show nothing, rather than "none".
 10. **No backup.** Unplug the drive and click **Look again**. The text says to plug in the drive, and the Drivers box and checklist still show.
 11. **Checklist.** Each line can be ticked and unticked.
 
+## Version 0.6 (phase 6): Pro licence
+
+Get Pro stays hidden until a Pro feature works, so to test a real key make one in Polar with a 100% discount code on the AM New PC Pro product (never a real card), and disable the code afterwards.
+
+1. **Header.** The top right says "Free version" and has **Enter licence key**. There's no **Get Pro** button yet, on purpose.
+2. **Licence window.** **Enter licence key** opens it. It says the free version includes Back up, Unpack, Pick your apps and Set up my PC. The key box has the cursor in it.
+3. **A wrong-looking key.** Type `hello` and click the button. It says the key doesn't look right, and nothing is sent.
+4. **Another app's key.** Paste an AM Keep Safe or AM Speed Up key. It's turned down, the header still says "Free version", and that key's PC count in Polar doesn't go up.
+5. **The real key.** Paste the AM New PC Pro key. The header changes to "Pro" and the window shows how many PCs it's on. `licence.dat` appears in `%LocalAppData%\AMSoftware\NewPC`.
+6. **Remove this PC.** Click it and say yes. The header goes back to "Free version", and the activation is gone in Polar.
+7. **Offline.** Switch off the internet, enter the key again and check it turns down calmly without saying the key is wrong.
+8. **Log.** **View log** shows "Licence: Free." near the top, and the key is never written out in full.
+9. **Everything still free.** Back up, Unpack, Pick your apps and Set up my PC all work as in 0.5.

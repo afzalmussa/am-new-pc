@@ -15,10 +15,10 @@ public static class MakerHelp
         (@"\bHP\b|Hewlett", new("HP", "HP Support Assistant", "https://support.hp.com")),
         (@"Lenovo", new("Lenovo", "Lenovo Vantage", "https://pcsupport.lenovo.com")),
         (@"\bASUS", new("ASUS", "MyASUS", "https://www.asus.com/support")),
-        (@"\bAcer\b", new("Acer", "Acer Care Center", "https://www.acer.com")),
+        (@"\bAcer\b", new("Acer", "Acer Care Center", "https://www.acer.com/gb-en/support")),
         (@"\bMSI\b|Micro-Star", new("MSI", "MSI Center", "https://www.msi.com")),
-        (@"Gigabyte", new("Gigabyte", null, "https://www.gigabyte.com")),
-        (@"ASRock", new("ASRock", null, "https://www.asrock.com")),
+        (@"Gigabyte", new("Gigabyte", null, "https://www.gigabyte.com/uk/Support")),
+        (@"ASRock", new("ASRock", null, "https://www.asrock.com/support/")),
         (@"Microsoft", new("Microsoft", null, "https://support.microsoft.com")),
     ];
 
