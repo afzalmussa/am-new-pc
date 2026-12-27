@@ -41,6 +41,12 @@ internal sealed class FakeDialogs : IDialogService
     public int LicenceShown { get; private set; }
 
     public void ShowLicence() => LicenceShown++;
+
+    public List<object> Shown { get; } = [];
+
+    public void ShowSend(SendViewModel send) => Shown.Add(send);
+
+    public void ShowReceive(ReceiveViewModel receive) => Shown.Add(receive);
 }
 
 internal sealed class FakeShell : IShell
@@ -54,6 +60,19 @@ internal sealed class FakeShell : IShell
     public void OpenWebsite(string address) => Opened.Add(address);
 
     public void OpenSettings(SettingsPage page) => Opened.Add(SettingsPages.Address(page));
+
+    public int Awake { get; private set; }
+
+    public IDisposable StayAwake()
+    {
+        Awake++;
+        return new Released(() => Awake--);
+    }
+
+    private sealed class Released(Action release) : IDisposable
+    {
+        public void Dispose() => release();
+    }
 }
 
 internal sealed class FakeFolders(params SourceFolder[] folders) : IFolderSource

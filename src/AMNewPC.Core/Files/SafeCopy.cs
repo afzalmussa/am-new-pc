@@ -26,7 +26,15 @@ public static class SafeCopy
     /// never looks finished. Throws <see cref="IOException"/> if anything is already at either name.
     /// </summary>
     /// <returns>The fingerprint of what was read, as lowercase hex.</returns>
-    public static string Copy(string source, string target, DateTime lastWriteUtc, CancellationToken cancellationToken)
+    public static string Copy(string source, string target, DateTime lastWriteUtc, CancellationToken cancellationToken) =>
+        Copy(() => OpenForReading(source), target, lastWriteUtc, cancellationToken);
+
+    /// <summary>Opens one of the person's files to read, letting other programs carry on using it.</summary>
+    public static Stream OpenForReading(string path) =>
+        new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, BufferSize, FileOptions.SequentialScan);
+
+    /// <summary>The same, reading from a stream such as a file arriving from the old PC over the network.</summary>
+    public static string Copy(Func<Stream> openSource, string target, DateTime lastWriteUtc, CancellationToken cancellationToken)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(target)!);
         var partial = target + ".partial";
@@ -34,7 +42,7 @@ public static class SafeCopy
         try
         {
             string hash;
-            using (var input = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, BufferSize, FileOptions.SequentialScan))
+            using (var input = openSource())
             // CreateNew: if anything is already there, stop rather than overwrite it.
             using (var output = new FileStream(partial, FileMode.CreateNew, FileAccess.Write, FileShare.None, BufferSize))
             using (var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256))

@@ -19,6 +19,22 @@ public sealed class DialogService : IDialogService
         window.ShowDialog();
     }
 
+    public void ShowSend(AMNewPC.ViewModels.SendViewModel send)
+    {
+        var window = new SendWindow { DataContext = send, Owner = ActiveWindow() };
+        window.Loaded += async (_, _) => await send.StartAsync();
+        window.ShowDialog();
+        send.Dispose();
+    }
+
+    public void ShowReceive(AMNewPC.ViewModels.ReceiveViewModel receive)
+    {
+        var window = new ReceiveWindow { DataContext = receive, Owner = ActiveWindow() };
+        window.Loaded += async (_, _) => await receive.StartAsync();
+        window.ShowDialog();
+        receive.Dispose();
+    }
+
     public void ShowMessage(string title, string message) => MessageWindow.Show(ActiveWindow(), title, message);
 
     public bool Confirm(string heading, string body, string yesText, string noText) =>

@@ -21,6 +21,22 @@
 
             <!-- Choosing -->
             <StackPanel Visibility="{Binding IsChoosing, Converter={StaticResource BoolToVisibility}}">
+                <!-- Receive over the home network (Pro) -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding CanReceiveOverNetwork, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="No drive? Receive over your home network" Style="{StaticResource SubheadingText}" VerticalAlignment="Center" />
+                            <Border Style="{StaticResource ProBadge}" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="Pro" FontWeight="Bold" FontSize="14" Foreground="{StaticResource MintBrush}" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource BodyText}" Margin="0,8,0,0"
+                                   Text="With AM New PC Pro, your old PC can send its files straight to this one over your Wi-Fi or router. When they've arrived, they're unpacked here the same way as from a drive." />
+                        <Button Content="Receive from my old PC" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,16,0,0"
+                                Command="{Binding ReceiveFromOldPcCommand}" />
+                    </StackPanel>
+                </Border>
+
                 <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                     <StackPanel>
                         <TextBlock Text="1. Choose a backup" Style="{StaticResource SubheadingText}" />
@@ -149,6 +165,12 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                    </StackPanel>
+
+                    <StackPanel Margin="0,16,0,0" Visibility="{Binding HasReceivedCopy, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{Binding ReceivedCopyText}" Style="{StaticResource MutedText}" />
+                        <Button Content="Remove the received copy" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,10,0,0"
+                                Command="{Binding RemoveReceivedCopyCommand}" />
                     </StackPanel>
 
                     <Border Background="{StaticResource SubtleHoverBrush}" CornerRadius="6" Padding="16,12" Margin="0,16,0,0">

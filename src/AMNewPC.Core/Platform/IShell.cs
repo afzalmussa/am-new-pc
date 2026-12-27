@@ -12,6 +12,9 @@ public interface IShell
 
     /// <summary>Opens a page of Windows Settings.</summary>
     void OpenSettings(SettingsPage page);
+
+    /// <summary>Stops the PC going to sleep until the result is disposed. Call and dispose on the same thread.</summary>
+    IDisposable StayAwake();
 }
 
 /// <summary>The pages of Windows Settings the app can open. A fixed list, so nothing else can be opened this way.</summary>
