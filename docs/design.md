@@ -111,11 +111,27 @@ These are built into the code, not just the screens.
 
 **Drivers.** `Win32_PnPEntity` with a non-zero `ConfigManagerErrorCode` (through System.Management), the same list Device Manager marks. Code 22 (turned off on purpose) is left out. The advice is always the same order: Windows Update, then Optional updates, then the maker's own site or app. The screen warns against driver download sites and driver updater programs, and the app never links to one.
 
-**Makers' sites.** `MakerHelp` has a short list of PC makers (Dell, HP, Lenovo, ASUS, Acer, MSI, Gigabyte, ASRock, Microsoft) and printer makers (HP, Canon, Epson, Brother), each with its own https site and support app. An unknown maker gets general advice and no link, rather than a guess. Acer, MSI, Gigabyte and ASRock link to their home pages, because their support page addresses couldn't be checked from here.
+**Makers' sites.** `MakerHelp` has a short list of PC makers (Dell, HP, Lenovo, ASUS, Acer, MSI, Gigabyte, ASRock, Microsoft) and printer makers (HP, Canon, Epson, Brother), each with its own https site and support app. An unknown maker gets general advice and no link, rather than a guess. Acer, Gigabyte and ASRock link to the UK support pages AM Software gave. MSI links to its home page.
 
 **Doesn't change settings.** The buttons open Windows Settings pages from a fixed list (`ms-settings:printers`, `bluetooth`, `windowsupdate`, `windowsupdate-optionalupdates`). The person adds printers and pairs devices themselves. Adding printers automatically would mean installing drivers, which needs administrator permission and can pick the wrong driver.
 
 **Checklist.** A fixed list of things to do on a new PC. The ticks are only for the person and aren't saved.
+
+## Phase 6: Pro licence
+
+**Copied from AM Keep Safe and renamed**: `LicenceManager`, `PolarLicenceService`, `LicenceText` and `DeveloperMode` in Core, `DpapiLicenceStore` in the Windows project, the licence window and their tests. Same rules: a key is activated once per PC and then only validated, checked online when the app opens if 7 days have passed (in the background, so the window isn't held up), and Pro keeps working for 30 days from the last good check. No answer, a timeout or a wi-fi login page never counts against the customer. Only a clear answer from Polar ends Pro straight away. "Remove this PC" gives the activation back and won't forget the key while offline.
+
+**No secret in the app.** Polar's customer portal licence endpoints need no access token. The app holds only AM Software's organisation id (`f3717538-b314-46fb-b7de-cd8c19369c00`, shared by every AM Software app), the AM New PC Pro benefit id and the checkout link, all in `src/AMNewPC.Core/Configuration/appsettings.json`. A test fails if that file ever holds a Polar access token, and another fails if it points at Polar's test site.
+
+**Price.** Pro is a one-off payment of £39.99, no subscription. The licence window says so next to "Get AM New PC Pro". The price itself is set on the product in Polar; the text is in `LicenceText.Price`.
+
+**Still to fill in.** The AM New PC Pro product now exists in Polar (product `a2ae30e5-8722-4453-bf33-53fd4b4f83c6`), but its License Keys benefit id isn't in the app yet, so `polar.benefitId` is empty and marked "TO FILL IN". The checkout link is written in a comment next to `checkoutUrl` but left out on purpose until at least one Pro feature works, so nobody can buy Pro from a version that has nothing Pro in it. Until they're set, "Get Pro" is hidden and any key gets "a problem on our side, not with your key", never Pro. Tests pin that state now, and pin that AM Keep Safe's and AM Speed Up's benefit ids and checkout links are never used, so a key for another AM Software app can't switch on AM New PC Pro. When the product is made: paste the checkout link and the License Keys benefit id, turn on Limit Activations on the benefit, and update the shipped-settings test to the new ids.
+
+**Privacy.** Checking a licence sends only the key, the organisation id and a random label for this PC. Keys are never written to the log in full. The saved licence (`%LocalAppData%\AMSoftware\NewPC\licence.dat`) is encrypted with Windows' data protection for this account, with entropy different from Keep Safe's.
+
+**Header.** Shows "Free version" or "Pro", a "Get Pro" button on the free version (only once there's a checkout link) and "Enter licence key". The Pro features themselves (one-click reinstall of the old PC's programs, network transfer) come in phase 7.
+
+**Testing Pro before the product exists.** A Debug build with `AMNEWPC_DEV_PRO=1` shows "Pro (developer mode)". Release builds don't contain that switch.
 
 ## Open questions
 

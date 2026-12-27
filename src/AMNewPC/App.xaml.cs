@@ -6,6 +6,7 @@ using System.IO;
 using AMNewPC.Core.Configuration;
 using AMNewPC.Core.Devices;
 using AMNewPC.Core.Extras;
+using AMNewPC.Core.Licensing;
 using AMNewPC.Core.Logging;
 using AMNewPC.Core.Programs;
 using AMNewPC.Core.Unpack;
@@ -16,6 +17,7 @@ using AMNewPC.Windows.Apps;
 using AMNewPC.Windows.Backup;
 using AMNewPC.Windows.Devices;
 using AMNewPC.Windows.Extras;
+using AMNewPC.Windows.Licensing;
 using AMNewPC.Windows.Platform;
 
 namespace AMNewPC;
@@ -119,7 +121,20 @@ public partial class App : Application
             _log,
             Environment.MachineName);
 
-        var viewModel = new MainViewModel(_log, shell, options, backup, unpack, apps, setup);
+        // Checking a licence sends only the key, AM Software's Polar organisation id and a random
+        // id for this PC's activation. Nothing about the PC or its files.
+        var settings = AppSettings.LoadEmbedded();
+        var polar = settings.Polar ?? new PolarSettings();
+        var licence = new LicenceManager(
+            new PolarLicenceService(PolarLicenceService.CreateHttpClient(polar), polar),
+            new DpapiLicenceStore(AppPaths.Licence),
+            _log,
+            DeveloperMode.IsOn());
+        _log.Info($"Licence: {licence.Current.State}.");
+        dialogs.Licence = new LicenceViewModel(licence, dialogs, shell, settings);
+
+        var viewModel = new MainViewModel(_log, shell, options, backup, unpack, apps, setup, licence, dialogs, settings);
+        viewModel.FollowLicence();
         var window = new MainWindow { DataContext = viewModel };
         MainWindow = window;
         window.Closing += (_, args) =>
@@ -171,6 +186,8 @@ public partial class App : Application
         };
         window.ContentRendered += async (_, _) =>
         {
+            _ = viewModel.CheckLicenceInBackground();
+
             try
             {
                 await unpack.LoadAsync();

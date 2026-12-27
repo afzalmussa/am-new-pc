@@ -86,8 +86,21 @@ On the old PC, have at least one printer added and one Bluetooth device paired. 
 5. **Bluetooth listed.** The old PC's Bluetooth devices are listed by name.
 6. **Buttons.** **Add printers**, **Add Bluetooth device**, **Windows Update** and **Optional updates** each open the right page of Settings.
 7. **Drivers.** If Device Manager shows a yellow mark on anything, that part is listed with what it needs. Otherwise the screen says every part has what it needs.
-8. **Maker.** The Drivers box names the PC's maker and model (or the motherboard on a PC someone built). **Maker's support website** opens the maker's site in the browser. Check it opens a real page for Dell, HP, Lenovo, ASUS, Acer, MSI, Gigabyte or ASRock if you have one to hand.
+8. **Maker.** The Drivers box names the PC's maker and model (or the motherboard on a PC someone built). **Maker's support website** opens the maker's site in the browser. Check it opens a real page for Dell, HP, Lenovo, ASUS, Acer, MSI, Gigabyte or ASRock if you have one to hand. Acer, Gigabyte and ASRock open their UK support pages.
 9. **Older backup.** With a 0.4 backup plugged in, printers and Bluetooth show nothing, rather than "none".
 10. **No backup.** Unplug the drive and click **Look again**. The text says to plug in the drive, and the Drivers box and checklist still show.
 11. **Checklist.** Each line can be ticked and unticked.
 
+## Version 0.6 (phase 6): Pro licence
+
+The AM New PC Pro benefit id isn't in the app yet, and Get Pro stays hidden until a Pro feature works, so this version can't switch on Pro with a real key. These checks are for what's there now.
+
+1. **Header.** The top right says "Free version" and has **Enter licence key**. There's no **Get Pro** button yet, on purpose, until a Pro feature works.
+2. **Licence window.** **Enter licence key** opens it. It says the free version includes Back up, Unpack, Pick your apps and Set up my PC. The key box has the cursor in it.
+3. **A wrong-looking key.** Type `hello` and click the button. It says the key doesn't look right, and nothing is sent.
+4. **A real-looking key.** Paste a key from another AM Software app, or `38B1460A-5104-4067-A91D-77B872934D51`. It says there's a problem on our side, not with the key, and the header still says "Free version".
+5. **Nothing saved.** After step 4 there's no `licence.dat` in `%LocalAppData%\AMSoftware\NewPC`.
+6. **Log.** **View log** shows "Licence: Free." near the top, and no key written out in full.
+7. **Everything still free.** Back up, Unpack, Pick your apps and Set up my PC all work as in 0.5.
+
+Once the benefit id and checkout link are filled in: **Get Pro** shows in the header and opens the Polar checkout, a key bought with a 100% discount code switches the header to "Pro", and **Remove this PC** returns it to "Free version" and frees the PC space in Polar.

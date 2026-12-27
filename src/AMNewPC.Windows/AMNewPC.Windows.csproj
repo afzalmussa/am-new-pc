@@ -13,6 +13,8 @@
   <ItemGroup>
     <!-- Reads which parts of the PC need a driver, the same list Device Manager shows. -->
     <PackageReference Include="System.Management" Version="10.0.16" />
+    <!-- Protects the saved licence so it can't be copied to another PC or account. -->
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.16" />
   </ItemGroup>
 
 </Project>

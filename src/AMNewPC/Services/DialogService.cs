@@ -5,6 +5,20 @@ namespace AMNewPC.Services;
 
 public sealed class DialogService : IDialogService
 {
+    /// <summary>Set once the licence is ready, so the licence window can be shown.</summary>
+    public AMNewPC.ViewModels.LicenceViewModel? Licence { get; set; }
+
+    public void ShowLicence()
+    {
+        if (Licence is null)
+        {
+            return;
+        }
+
+        var window = new LicenceWindow { DataContext = Licence, Owner = ActiveWindow() };
+        window.ShowDialog();
+    }
+
     public void ShowMessage(string title, string message) => MessageWindow.Show(ActiveWindow(), title, message);
 
     public bool Confirm(string heading, string body, string yesText, string noText) =>

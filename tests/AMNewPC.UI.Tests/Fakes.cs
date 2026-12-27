@@ -37,6 +37,10 @@ internal sealed class FakeDialogs : IDialogService
         Asked.Add(body);
         return Answer;
     }
+
+    public int LicenceShown { get; private set; }
+
+    public void ShowLicence() => LicenceShown++;
 }
 
 internal sealed class FakeShell : IShell
@@ -222,6 +226,11 @@ internal static class Samples
             shell, new MemoryLog(), "NEW-PC");
         return (model, shell);
     }
+
+    public static UnpackViewModel Unpack() => new(
+        new UnpackServices(new FakeDrives(), new BackupFinder(new MemoryLog()), new FakeFolders(Desktop), new UnpackPlanner(new MemoryLog()),
+            new UnpackWriter(new MemoryLog(), false), new FixedFreeSpace(null), new FakeExtraLocations()),
+        new FakeDialogs(), new FakeShell(), new MemoryLog(), false);
 
     public static BackupDrive Usb(long free = 32 * GB, string format = "exFAT", string root = @"E:\") => new(root, "SANDISK", free, 64 * GB, format, true);
 
