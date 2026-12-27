@@ -22,7 +22,7 @@ public static partial class UserFacingText
         ["Text", "Content", "Header", "ToolTip", "Title", "AutomationProperties.Name", "AutomationProperties.HelpText"];
 
     // Keys in data files that hold ids and reference links rather than sentences people see.
-    private static readonly HashSet<string> DataKeysToSkip = new(StringComparer.OrdinalIgnoreCase) { "id", "$schema", "source" };
+    private static readonly HashSet<string> DataKeysToSkip = new(StringComparer.OrdinalIgnoreCase) { "id", "$schema", "source", "matches" };
 
     public static IEnumerable<TextSample> FromScreens()
     {

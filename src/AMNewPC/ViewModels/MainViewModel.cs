@@ -7,10 +7,11 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace AMNewPC.ViewModels;
 
-public sealed partial class MainViewModel(IAppLog log, IShell shell, AppOptions options, BackupViewModel backup, UnpackViewModel unpack) : ObservableObject
+public sealed partial class MainViewModel(IAppLog log, IShell shell, AppOptions options, BackupViewModel backup, UnpackViewModel unpack, AppsViewModel apps) : ObservableObject
 {
     public const int BackUpTab = 0;
     public const int UnpackTab = 1;
+    public const int AppsTab = 2;
 
     public const string WebsiteAddress = "https://www.amsoftware.uk";
 
@@ -25,6 +26,9 @@ public sealed partial class MainViewModel(IAppLog log, IShell shell, AppOptions 
 
     /// <summary>The Unpack tab.</summary>
     public UnpackViewModel Unpack { get; } = unpack;
+
+    /// <summary>The Pick your apps tab.</summary>
+    public AppsViewModel Apps { get; } = apps;
 
     [ObservableProperty]
     private int _selectedTab;

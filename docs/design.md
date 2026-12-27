@@ -85,6 +85,24 @@ These are built into the code, not just the screens.
 
 **Not in phase 3.** Setting the wallpaper or importing bookmarks automatically on the new PC. Both would change settings in another program, so for now the person does it with the steps shown.
 
+## Phase 4: Pick your apps
+
+**The list.** `data/apps.json`, built into the app. Each entry has its winget id, a name and one-line description for the screen, a category, and `matches`: patterns for its name in a Windows programs list. Popular free apps only. Remote control apps (TeamViewer, AnyDesk and the like) are left out on purpose, because scammers ask people to install them, and a test makes sure they stay out.
+
+**Ticked for you.** The newest backup on a plugged-in drive from a PC with a different name gives the old PC's programs. Apps on the list that match one are ticked. Apps already on this PC (matched the same way against this PC's programs) are greyed out with "Already on this PC". The old PC's other apps, the ones not on the list, are listed underneath so the person knows to get them from the maker.
+
+**Installing.** winget, Windows' own installer: `winget install --id <id> --exact --source winget --silent --accept-package-agreements --accept-source-agreements --disable-interactivity`, one app at a time, no window, everything it prints goes in the log. The source is pinned to `winget`, so nothing comes from the Microsoft Store source by accident. Agreements are accepted on the person's behalf, so the screen and the confirm box both say that installing means agreeing to each app's terms. The app still runs as the person, never as administrator: an installer that needs permission makes Windows ask, and the screen says to click Yes.
+
+**Exit codes.** `Winget.Meaning` turns winget's published return codes into plain outcomes (installed, needs a restart, already there, cancelled, open, no internet, no space, not allowed, not available, failed). Anything unknown is "failed" with "the details are in the log".
+
+**No winget.** If `winget --version` doesn't answer within 30 seconds, the screen explains App Installer and opens its Microsoft Store page.
+
+**Stopping and closing.** Stop finishes the app being installed and skips the rest, because stopping an installer half way can leave an app broken. Closing the window asks first.
+
+**Checking the ids.** CI runs `winget show --id <id> --exact` for every app on the Windows runner. It doesn't block a merge (it depends on winget's online catalogue), but a missing id shows as a warning on the run.
+
+**Not in phase 4.** One-click reinstall of all the old PC's programs (the Pro feature). It needs winget to search for programs by name, which can pick the wrong thing, and it belongs with licensing in phase 6. Microsoft Store apps aren't on the list yet.
+
 ## Open questions
 
 - Store apps (from the Microsoft Store) aren't in the programs list yet. Phase 4 can read them through winget.

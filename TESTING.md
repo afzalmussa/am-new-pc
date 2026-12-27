@@ -58,3 +58,20 @@ On the old PC, before backing up: set a picture of your own as the wallpaper, ad
 9. **Import works.** Follow the guide to bring the Chrome file into Edge (or the other way round). The bookmarks bar folder lands in the bar.
 10. **Older backups.** A backup made with version 0.2 still unpacks, with no extras and no extra next steps.
 
+## Version 0.4 (phase 4): Pick your apps
+
+Use the new PC (or second account) from the 0.2 checks, connected to the internet, with the backup drive plugged in.
+
+1. **Ticked for you.** Open **Pick your apps**. It says the apps from the old PC are ticked, and those apps are ticked.
+2. **Already here.** An app this PC already has (Edge isn't on the list, so try Chrome or Firefox if installed) is greyed out and says "Already on this PC".
+3. **Other programs.** "Other programs from your old PC" lists apps from the old PC that aren't on the list, such as printer software or paid programs.
+4. **Count.** Ticking and unticking changes "N apps will be installed".
+5. **Confirm.** Click **Install my apps**. The box lists the apps and says installing means agreeing to each app's terms. Click **Not now**: nothing happens.
+6. **Install.** Tick two small apps (7-Zip and VLC), install. Each shows "Installing ... (1 of 2)". If Windows asks for permission, click Yes. Both end as "Installed." and appear in the Start menu.
+7. **Already installed.** Click **Back to the list**. 7-Zip and VLC are now greyed out as already on this PC.
+8. **Say no.** Untick everything but one new app, install, and click No when Windows asks for permission. The result says it wasn't installed because Windows was told not to allow it.
+9. **Stop.** Tick three apps, install, and click **Stop** during the first. The first finishes, the others say installing was stopped.
+10. **No internet.** Turn off Wi-Fi and install one app. It says the PC couldn't reach the internet (or "Not installed" with the log having the details).
+11. **No backup.** Unplug the drive and click **Look again**. Nothing is ticked and the text says how to get the old PC's apps ticked.
+12. **Log.** **View log** shows each winget command's output and exit code.
+

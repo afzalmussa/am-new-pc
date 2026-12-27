@@ -1,0 +1,380 @@
+{
+  "note": "Apps offered on the Pick your apps screen. Each id is the app's id in winget, Windows' own installer. matches are patterns for the program's name in the old PC's programs list.",
+  "categories": [
+    {
+      "name": "Web browsers",
+      "apps": [
+        {
+          "id": "Google.Chrome",
+          "name": "Google Chrome",
+          "description": "Google's web browser.",
+          "matches": [
+            "^Google Chrome$"
+          ]
+        },
+        {
+          "id": "Mozilla.Firefox",
+          "name": "Firefox",
+          "description": "Mozilla's web browser.",
+          "matches": [
+            "^Mozilla Firefox"
+          ]
+        },
+        {
+          "id": "Brave.Brave",
+          "name": "Brave",
+          "description": "A web browser that blocks most adverts.",
+          "matches": [
+            "^Brave"
+          ]
+        },
+        {
+          "id": "Opera.Opera",
+          "name": "Opera",
+          "description": "A web browser with a built-in free VPN.",
+          "matches": [
+            "^Opera Stable",
+            "^Opera \\d"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Email and chat",
+      "apps": [
+        {
+          "id": "Mozilla.Thunderbird",
+          "name": "Thunderbird",
+          "description": "A free email program.",
+          "matches": [
+            "^Mozilla Thunderbird"
+          ]
+        },
+        {
+          "id": "Zoom.Zoom",
+          "name": "Zoom",
+          "description": "Video calls and meetings.",
+          "matches": [
+            "^Zoom"
+          ]
+        },
+        {
+          "id": "Microsoft.Teams",
+          "name": "Microsoft Teams",
+          "description": "Chat and video calls for work and school.",
+          "matches": [
+            "^Microsoft Teams"
+          ]
+        },
+        {
+          "id": "Discord.Discord",
+          "name": "Discord",
+          "description": "Voice and text chat, popular with gamers.",
+          "matches": [
+            "^Discord$"
+          ]
+        },
+        {
+          "id": "SlackTechnologies.Slack",
+          "name": "Slack",
+          "description": "Chat for teams at work.",
+          "matches": [
+            "^Slack"
+          ]
+        },
+        {
+          "id": "Telegram.TelegramDesktop",
+          "name": "Telegram",
+          "description": "Messaging, the same account as on your phone.",
+          "matches": [
+            "^Telegram Desktop"
+          ]
+        },
+        {
+          "id": "OpenWhisperSystems.Signal",
+          "name": "Signal",
+          "description": "Private messaging, linked to Signal on your phone.",
+          "matches": [
+            "^Signal"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Music and video",
+      "apps": [
+        {
+          "id": "VideoLAN.VLC",
+          "name": "VLC media player",
+          "description": "Plays almost any video or music file.",
+          "matches": [
+            "^VLC media player"
+          ]
+        },
+        {
+          "id": "Spotify.Spotify",
+          "name": "Spotify",
+          "description": "Music and podcasts.",
+          "matches": [
+            "^Spotify"
+          ]
+        },
+        {
+          "id": "Apple.iTunes",
+          "name": "iTunes",
+          "description": "Apple's music player, and for backing up an iPhone.",
+          "matches": [
+            "^iTunes$"
+          ]
+        },
+        {
+          "id": "Audacity.Audacity",
+          "name": "Audacity",
+          "description": "Records and edits sound.",
+          "matches": [
+            "^Audacity"
+          ]
+        },
+        {
+          "id": "HandBrake.HandBrake",
+          "name": "HandBrake",
+          "description": "Changes videos to other formats and sizes.",
+          "matches": [
+            "^HandBrake"
+          ]
+        },
+        {
+          "id": "OBSProject.OBSStudio",
+          "name": "OBS Studio",
+          "description": "Records or streams your screen.",
+          "matches": [
+            "^OBS Studio"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Documents and PDFs",
+      "apps": [
+        {
+          "id": "TheDocumentFoundation.LibreOffice",
+          "name": "LibreOffice",
+          "description": "A free office suite that opens Word and Excel files.",
+          "matches": [
+            "^LibreOffice"
+          ]
+        },
+        {
+          "id": "Adobe.Acrobat.Reader.64-bit",
+          "name": "Adobe Acrobat Reader",
+          "description": "Opens and fills in PDF files.",
+          "matches": [
+            "^Adobe Acrobat"
+          ]
+        },
+        {
+          "id": "Foxit.FoxitReader",
+          "name": "Foxit PDF Reader",
+          "description": "A lighter way to open PDF files.",
+          "matches": [
+            "^Foxit PDF Reader",
+            "^Foxit Reader"
+          ]
+        },
+        {
+          "id": "Notepad++.Notepad++",
+          "name": "Notepad++",
+          "description": "A better Notepad for text files.",
+          "matches": [
+            "^Notepad\\+\\+"
+          ]
+        },
+        {
+          "id": "calibre.calibre",
+          "name": "calibre",
+          "description": "Organises e-books and sends them to an e-reader.",
+          "matches": [
+            "^calibre"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Photos and pictures",
+      "apps": [
+        {
+          "id": "GIMP.GIMP.3",
+          "name": "GIMP",
+          "description": "A free photo editor.",
+          "matches": [
+            "^GIMP"
+          ]
+        },
+        {
+          "id": "dotPDN.PaintDotNet",
+          "name": "Paint.NET",
+          "description": "Easy photo and picture editing.",
+          "matches": [
+            "^paint\\.net"
+          ]
+        },
+        {
+          "id": "IrfanSkiljan.IrfanView",
+          "name": "IrfanView",
+          "description": "A quick photo viewer.",
+          "matches": [
+            "^IrfanView"
+          ]
+        },
+        {
+          "id": "Greenshot.Greenshot",
+          "name": "Greenshot",
+          "description": "Takes screenshots you can mark up.",
+          "matches": [
+            "^Greenshot"
+          ]
+        },
+        {
+          "id": "ShareX.ShareX",
+          "name": "ShareX",
+          "description": "Takes screenshots and screen recordings.",
+          "matches": [
+            "^ShareX"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Handy tools",
+      "apps": [
+        {
+          "id": "7zip.7zip",
+          "name": "7-Zip",
+          "description": "Opens zip and other squashed files.",
+          "matches": [
+            "^7-Zip"
+          ]
+        },
+        {
+          "id": "RARLab.WinRAR",
+          "name": "WinRAR",
+          "description": "Opens rar and zip files.",
+          "matches": [
+            "^WinRAR"
+          ]
+        },
+        {
+          "id": "voidtools.Everything",
+          "name": "Everything",
+          "description": "Finds any file on your PC in a moment.",
+          "matches": [
+            "^Everything"
+          ]
+        },
+        {
+          "id": "Microsoft.PowerToys",
+          "name": "PowerToys",
+          "description": "Extra tools from Microsoft for Windows.",
+          "matches": [
+            "^PowerToys"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Online storage",
+      "apps": [
+        {
+          "id": "Dropbox.Dropbox",
+          "name": "Dropbox",
+          "description": "Keeps your files online and on all your devices.",
+          "matches": [
+            "^Dropbox"
+          ]
+        },
+        {
+          "id": "Google.GoogleDrive",
+          "name": "Google Drive",
+          "description": "Your Google Drive files in File Explorer.",
+          "matches": [
+            "^Google Drive"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Passwords",
+      "apps": [
+        {
+          "id": "Bitwarden.Bitwarden",
+          "name": "Bitwarden",
+          "description": "A password manager. Sign in to get your passwords back.",
+          "matches": [
+            "^Bitwarden"
+          ]
+        },
+        {
+          "id": "KeePassXCTeam.KeePassXC",
+          "name": "KeePassXC",
+          "description": "A password manager that keeps passwords in a file on your PC.",
+          "matches": [
+            "^KeePassXC"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Games",
+      "apps": [
+        {
+          "id": "Valve.Steam",
+          "name": "Steam",
+          "description": "Buy, download and play PC games.",
+          "matches": [
+            "^Steam$"
+          ]
+        },
+        {
+          "id": "EpicGames.EpicGamesLauncher",
+          "name": "Epic Games Launcher",
+          "description": "Epic's games shop and launcher.",
+          "matches": [
+            "^Epic Games Launcher"
+          ]
+        },
+        {
+          "id": "GOG.Galaxy",
+          "name": "GOG Galaxy",
+          "description": "GOG's games shop and launcher.",
+          "matches": [
+            "^GOG GALAXY"
+          ]
+        },
+        {
+          "id": "ElectronicArts.EADesktop",
+          "name": "EA app",
+          "description": "EA's games shop and launcher.",
+          "matches": [
+            "^EA app$"
+          ]
+        },
+        {
+          "id": "Ubisoft.Connect",
+          "name": "Ubisoft Connect",
+          "description": "Ubisoft's games shop and launcher.",
+          "matches": [
+            "^Ubisoft Connect"
+          ]
+        },
+        {
+          "id": "Blizzard.BattleNet",
+          "name": "Battle.net",
+          "description": "Blizzard's games launcher.",
+          "matches": [
+            "^Battle\\.net"
+          ]
+        }
+      ]
+    }
+  ]
+}

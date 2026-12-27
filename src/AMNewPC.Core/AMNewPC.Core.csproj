@@ -11,4 +11,9 @@
     <InternalsVisibleTo Include="AMNewPC.Tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The Pick your apps list, built into the app so it's always there. -->
+    <EmbeddedResource Include="..\..\data\apps.json" LogicalName="AMNewPC.apps.json" Link="Apps\apps.json" />
+  </ItemGroup>
+
 </Project>

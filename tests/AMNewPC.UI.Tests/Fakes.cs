@@ -1,8 +1,10 @@
+using AMNewPC.Core.Apps;
 using AMNewPC.Core.Backup;
 using AMNewPC.Core.Extras;
 using AMNewPC.Core.Logging;
 using AMNewPC.Core.Platform;
 using AMNewPC.Core.Programs;
+using AMNewPC.Core.Unpack;
 using AMNewPC.Services;
 using AMNewPC.ViewModels;
 
@@ -113,6 +115,37 @@ internal sealed class FakeExtraLocations(ExtraLocations? locations = null) : IEx
     public ExtraLocations Get() => locations ?? new ExtraLocations(null, null, null, null, null);
 }
 
+internal sealed class FakeInstaller : IAppInstaller
+{
+    public bool Ready { get; set; } = true;
+
+    public List<string> Installed { get; } = [];
+
+    public Dictionary<string, InstallOutcome> Outcomes { get; } = [];
+
+    /// <summary>Called as each app is installed, so a test can press Stop part way.</summary>
+    public Action<CatalogueApp>? OnInstall { get; set; }
+
+    public Task<bool> IsReadyAsync(CancellationToken cancellationToken = default) => Task.FromResult(Ready);
+
+    public Task<InstallResult> InstallAsync(CatalogueApp app, CancellationToken cancellationToken = default)
+    {
+        Installed.Add(app.Id);
+        OnInstall?.Invoke(app);
+        return Task.FromResult(new InstallResult(app, Outcomes.GetValueOrDefault(app.Id, InstallOutcome.Installed)));
+    }
+}
+
+internal sealed class FakeProgramsHere(params string[] names) : IInstalledPrograms
+{
+    public IReadOnlyList<InstalledProgram> Read() => names.Select(n => new InstalledProgram(n, null, null, ProgramKind.App)).ToList();
+}
+
+internal sealed class FakeFinder(params FoundBackup[] backups) : IBackupFinder
+{
+    public BackupSearch Find(IEnumerable<string> driveRoots) => new(backups, []);
+}
+
 internal static class Samples
 {
     public const long GB = 1024L * 1024 * 1024;
@@ -120,6 +153,41 @@ internal static class Samples
     public static readonly SourceFolder Desktop = new(FolderKind.Desktop, "Desktop", @"C:\Users\Jo\Desktop", false);
     public static readonly SourceFolder Documents = new(FolderKind.Documents, "Documents", @"C:\Users\Jo\OneDrive\Documents", true);
     public static readonly SourceFolder Pictures = new(FolderKind.Pictures, "Pictures", @"C:\Users\Jo\Pictures", false);
+
+    public static FoundBackup OldPcBackup(string pcName, params string[] programs) => new(@"E:\AM New PC backups\x", new BackupManifest
+    {
+        AppVersion = "0.3.0",
+        Created = DateTimeOffset.Now,
+        PcName = pcName,
+        UserName = "jo",
+        Complete = true,
+        Folders = [],
+        Files = [],
+        Programs = programs.Select(n => new InstalledProgram(n, null, null, ProgramKind.App)).ToList(),
+    });
+
+    public static AppCatalogue Catalogue => AppCatalogue.Parse("""
+        { "categories": [
+          { "name": "Web browsers", "apps": [
+            { "id": "Google.Chrome", "name": "Google Chrome", "description": "Google's web browser.", "matches": ["^Google Chrome$"] },
+            { "id": "Mozilla.Firefox", "name": "Firefox", "description": "Mozilla's web browser.", "matches": ["^Mozilla Firefox"] } ] },
+          { "name": "Music and video", "apps": [
+            { "id": "VideoLAN.VLC", "name": "VLC media player", "description": "Plays almost any video.", "matches": ["^VLC media player"] } ] } ] }
+        """);
+
+    public static (AppsViewModel Model, FakeInstaller Installer, FakeDialogs Dialogs, FakeShell Shell) Apps(
+        FakeFinder? finder = null, FakeProgramsHere? here = null, bool dryRun = false)
+    {
+        var installer = new FakeInstaller();
+        var dialogs = new FakeDialogs();
+        var shell = new FakeShell();
+        var drives = new FakeDrives();
+        drives.Drives.Add(Usb());
+        var model = new AppsViewModel(
+            new AppsServices(drives, finder ?? new FakeFinder(), here ?? new FakeProgramsHere(), installer, Catalogue),
+            dialogs, shell, new MemoryLog(), "NEW-PC", dryRun);
+        return (model, installer, dialogs, shell);
+    }
 
     public static BackupDrive Usb(long free = 32 * GB, string format = "exFAT", string root = @"E:\") => new(root, "SANDISK", free, 64 * GB, format, true);
 

@@ -41,6 +41,23 @@ jobs:
           path: TestResults
           if-no-files-found: ignore
 
+      # Checks each app on the Pick your apps list can still be found in winget. Not a blocker, because it
+      # depends on winget's online catalogue, but a missing app shows as a warning on the run.
+      - name: Check the app list against winget
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { Write-Host "::warning::winget isn't on this runner, so the app list wasn't checked."; exit 0 }
+          $apps = (Get-Content data/apps.json -Raw | ConvertFrom-Json).categories.apps
+          $missing = 0
+          foreach ($app in $apps) {
+            winget show --id $app.id --exact --source winget --accept-source-agreements --disable-interactivity *> $null
+            if ($LASTEXITCODE -ne 0) { $missing++; Write-Host "::warning::$($app.id) wasn't found in winget (exit code $LASTEXITCODE)." }
+            else { Write-Host "Found $($app.id)" }
+          }
+          Write-Host "$($apps.Count - $missing) of $($apps.Count) apps found."
+          if ($missing -gt 0) { exit 1 }
+
       - name: Publish single-file app
         run: dotnet publish src/AMNewPC -c Release -o publish
 

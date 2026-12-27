@@ -53,6 +53,9 @@
             <TabItem Header="Unpack on this PC" AutomationProperties.Name="Unpack on this PC">
                 <views:UnpackView DataContext="{Binding Unpack}" />
             </TabItem>
+            <TabItem Header="Pick your apps" AutomationProperties.Name="Pick your apps">
+                <views:AppsView DataContext="{Binding Apps}" />
+            </TabItem>
         </TabControl>
 
         <!-- Footer -->

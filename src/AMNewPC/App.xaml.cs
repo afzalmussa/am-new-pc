@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Threading;
+using AMNewPC.Core.Apps;
 using AMNewPC.Core.Backup;
 using System.IO;
 using AMNewPC.Core.Configuration;
@@ -10,6 +11,7 @@ using AMNewPC.Core.Unpack;
 using AMNewPC.Services;
 using AMNewPC.ViewModels;
 using AMNewPC.Views;
+using AMNewPC.Windows.Apps;
 using AMNewPC.Windows.Backup;
 using AMNewPC.Windows.Extras;
 using AMNewPC.Windows.Platform;
@@ -92,7 +94,21 @@ public partial class App : Application
             _log,
             options.DryRun);
 
-        var viewModel = new MainViewModel(_log, shell, options, backup, unpack);
+        // Installing apps runs winget, Windows' own installer, only when the person clicks Install and confirms.
+        var apps = new AppsViewModel(
+            new AppsServices(
+                new WindowsDriveList(_log),
+                new BackupFinder(_log),
+                new InstalledProgramReader(new WindowsRegistryReader(), _log),
+                new WingetInstaller(_log),
+                AppCatalogue.BuiltIn()),
+            dialogs,
+            shell,
+            _log,
+            Environment.MachineName,
+            options.DryRun);
+
+        var viewModel = new MainViewModel(_log, shell, options, backup, unpack, apps);
         var window = new MainWindow { DataContext = viewModel };
         MainWindow = window;
         window.Closing += (_, args) =>
@@ -126,6 +142,21 @@ public partial class App : Application
             {
                 backup.StopCommand.Execute(null);
             }
+
+            if (apps.IsRunning && !dialogs.Confirm(
+                    "Stop installing apps and close?",
+                    "Not all your apps are installed yet. If you close AM New PC now, the app being installed will finish, but the rest won't be installed. You can install them later.",
+                    "Stop and close",
+                    "Keep going"))
+            {
+                args.Cancel = true;
+                return;
+            }
+
+            if (apps.IsRunning)
+            {
+                apps.StopCommand.Execute(null);
+            }
         };
         window.ContentRendered += async (_, _) =>
         {
@@ -146,6 +177,15 @@ public partial class App : Application
             catch (Exception ex)
             {
                 _log.Error("Couldn't get the Back up screen ready.", ex);
+            }
+
+            try
+            {
+                await apps.LoadAsync();
+            }
+            catch (Exception ex)
+            {
+                _log.Error("Couldn't get the Pick your apps screen ready.", ex);
             }
         };
         window.Show();

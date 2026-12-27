@@ -8,7 +8,7 @@ AM New PC helps you move to a new Windows PC. It copies your files onto a USB dr
 
 It's made by [AM Software](https://www.amsoftware.uk), a small computer repair business.
 
-> AM New PC is being built in stages. This version can back up an old PC, including email files, the wallpaper, game saves and bookmarks, and unpack the backup onto a new one. Installing apps and help with printers come in later versions.
+> AM New PC is being built in stages. This version can back up an old PC, including email files, the wallpaper, game saves and bookmarks, unpack the backup onto a new one, and install your apps on it. Help with printers, Bluetooth and drivers comes in a later version.
 
 ## What it does now
 
@@ -17,6 +17,7 @@ It's made by [AM Software](https://www.amsoftware.uk), a small computer repair b
 - **Checks every file.** Each copy is read back from the drive and compared with the original. Anything that couldn't be copied is listed with the reason.
 - **Lists your programs.** Programs can't be copied like files, so a list of them is saved with the backup as a page you can open and print on any PC.
 - **Unpacks onto the new PC.** Your Desktop goes back to the new PC's Desktop, Documents to Documents, and so on. Every file is checked against the fingerprint taken on the old PC. If a different file already has the same name, the copy gets "(from old PC)" added to its name instead of replacing it. Files that are already there are left alone, so unpacking twice is harmless.
+- **Installs your apps.** Pick your apps lists over 40 popular free apps, such as browsers, VLC, Zoom, LibreOffice and Steam. The ones that were on your old PC are ticked for you. They're installed one after the other, straight from each maker, using winget, Windows' own installer.
 - **Works as a backup on its own.** You don't need a new PC to use it. The backup is a normal folder, so you can open your files from any PC.
 
 ## Is it safe to use?
@@ -27,6 +28,7 @@ It's made by [AM Software](https://www.amsoftware.uk), a small computer repair b
 - It checks the drive has room before it starts, and tells you if a file is too big for how the drive is set up.
 - It never asks for administrator permission, so it always backs up the files of the person using the PC.
 - It never reads, copies or asks for passwords.
+- It only installs apps you've ticked, after you've seen the list and clicked Install. It never removes or changes apps already on the PC.
 - Everything it does goes in a log you can open with **View log**. The logs are kept in `%LocalAppData%\AMSoftware\NewPC\logs`.
 
 ## Using it

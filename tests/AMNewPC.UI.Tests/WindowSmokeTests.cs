@@ -42,14 +42,16 @@ public class WindowSmokeTests
                     new UnpackWriter(new MemoryLog(), false), new FixedFreeSpace(null), new FakeExtraLocations()),
                 new FakeDialogs(), new FakeShell(), new MemoryLog(), false);
             await unpack.LoadAsync();
-            var window = new MainWindow { DataContext = new MainViewModel(new MemoryLog(), new FakeShell(), AppOptions.Default, backup, unpack) };
+            var (apps, _, _, _) = Samples.Apps();
+            await apps.LoadAsync();
+            var window = new MainWindow { DataContext = new MainViewModel(new MemoryLog(), new FakeShell(), AppOptions.Default, backup, unpack, apps) };
             var content = (FrameworkElement)window.Content;
             content.Measure(new Size(1040, 760));
             content.Arrange(new Rect(0, 0, 1040, 760));
             content.UpdateLayout();
 
             // A window that isn't on screen has no template of its own, so search from its content.
-            Assert.Equal(["Back up this PC", "Unpack on this PC"], FindAll<TabItem>(content).Select(t => t.Header?.ToString()));
+            Assert.Equal(["Back up this PC", "Unpack on this PC", "Pick your apps"], FindAll<TabItem>(content).Select(t => t.Header?.ToString()));
             Assert.Contains(FindAll<CheckBox>(content), c => c.IsChecked == true);
             Assert.Contains(FindAll<RadioButton>(content), r => r.IsChecked == true);
         });
@@ -75,6 +77,37 @@ public class WindowSmokeTests
 
             Assert.True(unpack.HasNoBackups);
             Assert.Contains(FindAll<Button>(view), b => (b.Content as string) == "Look again");
+        });
+    }
+
+    [Fact]
+    public async Task Apps_screen_loads_in_every_state()
+    {
+        await WpfHost.RunAsync(async () =>
+        {
+            var (apps, installer, _, _) = Samples.Apps(new FakeFinder(Samples.OldPcBackup("OLD-PC", "VLC media player 3.0.21", "Sage 50")));
+            var view = new AppsView { DataContext = apps };
+            void Layout()
+            {
+                view.Measure(new Size(1040, 760));
+                view.Arrange(new Rect(0, 0, 1040, 760));
+                view.UpdateLayout();
+            }
+
+            Layout();
+            await apps.LoadAsync();
+            Layout();
+            Assert.Contains(FindAll<CheckBox>(view), c => c.IsChecked == true);
+            Assert.Contains(FindAll<TextBlock>(view), t => t.Text == "Sage 50");
+
+            await apps.InstallCommand.ExecuteAsync(null);
+            Layout();
+            Assert.Contains(FindAll<TextBlock>(view), t => t.Text == "Installed.");
+
+            installer.Ready = false;
+            await apps.LoadAsync();
+            Layout();
+            Assert.Contains(FindAll<Button>(view), b => (b.Content as string) == "Get App Installer");
         });
     }
 
