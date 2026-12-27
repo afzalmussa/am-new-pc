@@ -9,6 +9,11 @@ Font used for headings. Bundled in `assets/fonts`.
 Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono).
 Licensed under the SIL Open Font License, Version 1.1. The full licence is in [assets/fonts/JetBrainsMono-OFL.txt](assets/fonts/JetBrainsMono-OFL.txt).
 
+## System.Management
+
+Copyright (c) .NET Foundation and Contributors. Licensed under the MIT License.
+https://github.com/dotnet/runtime
+
 ## CommunityToolkit.Mvvm
 
 Copyright (c) .NET Foundation and Contributors. Licensed under the MIT License.

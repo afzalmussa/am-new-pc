@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using AMNewPC.Core.Devices;
 using AMNewPC.Core.Programs;
 
 namespace AMNewPC.Core.Backup;
@@ -31,6 +32,12 @@ public sealed record BackupManifest
     public required IReadOnlyList<ManifestFile> Files { get; init; }
 
     public required IReadOnlyList<InstalledProgram> Programs { get; init; }
+
+    /// <summary>The old PC's printers, so the new PC can be set up the same. Missing in backups before version 0.5.</summary>
+    public IReadOnlyList<SavedPrinter>? Printers { get; init; }
+
+    /// <summary>The names of Bluetooth devices paired with the old PC. Missing in backups before version 0.5.</summary>
+    public IReadOnlyList<string>? BluetoothDevices { get; init; }
 
     public static readonly JsonSerializerOptions JsonOptions = new()
     {

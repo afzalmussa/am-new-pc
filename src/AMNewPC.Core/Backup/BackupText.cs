@@ -45,6 +45,23 @@ public static class BackupText
         _ => "",
     };
 
+    /// <summary>Says the printers and Bluetooth devices are noted in the backup, if there are any.</summary>
+    public static string DevicesNote(int printers, int bluetooth)
+    {
+        var parts = new List<string>();
+        if (printers > 0)
+        {
+            parts.Add(Count(printers, "printer"));
+        }
+
+        if (bluetooth > 0)
+        {
+            parts.Add(Count(bluetooth, "Bluetooth device"));
+        }
+
+        return parts.Count == 0 ? "" : $" The names of your {string.Join(" and ", parts)} are noted too, so Set up my PC can help you add them on the new PC.";
+    }
+
     public static string FolderSummary(FolderScan scan) =>
         scan.FileCount == 0 ? "Empty" : $"{Count(scan.FileCount, "file")}, {Size(scan.TotalBytes)}";
 

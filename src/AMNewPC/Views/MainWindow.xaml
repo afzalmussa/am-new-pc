@@ -56,6 +56,9 @@
             <TabItem Header="Pick your apps" AutomationProperties.Name="Pick your apps">
                 <views:AppsView DataContext="{Binding Apps}" />
             </TabItem>
+            <TabItem Header="Set up my PC" AutomationProperties.Name="Set up my PC">
+                <views:SetupView DataContext="{Binding Setup}" />
+            </TabItem>
         </TabControl>
 
         <!-- Footer -->

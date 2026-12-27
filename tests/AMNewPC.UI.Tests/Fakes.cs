@@ -1,5 +1,6 @@
 using AMNewPC.Core.Apps;
 using AMNewPC.Core.Backup;
+using AMNewPC.Core.Devices;
 using AMNewPC.Core.Extras;
 using AMNewPC.Core.Logging;
 using AMNewPC.Core.Platform;
@@ -47,6 +48,8 @@ internal sealed class FakeShell : IShell
     public void OpenFile(string path) => Opened.Add(path);
 
     public void OpenWebsite(string address) => Opened.Add(address);
+
+    public void OpenSettings(SettingsPage page) => Opened.Add(SettingsPages.Address(page));
 }
 
 internal sealed class FakeFolders(params SourceFolder[] folders) : IFolderSource
@@ -146,6 +149,26 @@ internal sealed class FakeFinder(params FoundBackup[] backups) : IBackupFinder
     public BackupSearch Find(IEnumerable<string> driveRoots) => new(backups, []);
 }
 
+internal sealed class FakeDevices : IDeviceReader
+{
+    public List<SavedPrinter> PrinterList { get; } = [];
+
+    public List<string> BluetoothList { get; } = [];
+
+    public PcMaker? PcMaker { get; set; }
+
+    public IReadOnlyList<SavedPrinter> Printers() => PrinterList;
+
+    public IReadOnlyList<string> BluetoothDevices() => BluetoothList;
+
+    public PcMaker? Maker() => PcMaker;
+}
+
+internal sealed class FakeProblems(params DeviceProblem[] problems) : IDeviceProblems
+{
+    public IReadOnlyList<DeviceProblem> Find() => problems;
+}
+
 internal static class Samples
 {
     public const long GB = 1024L * 1024 * 1024;
@@ -189,9 +212,20 @@ internal static class Samples
         return (model, installer, dialogs, shell);
     }
 
+    public static (SetupViewModel Model, FakeShell Shell) Setup(FakeFinder? finder = null, FakeDevices? here = null, FakeProblems? problems = null)
+    {
+        var shell = new FakeShell();
+        var drives = new FakeDrives();
+        drives.Drives.Add(Usb());
+        var model = new SetupViewModel(
+            new SetupServices(drives, finder ?? new FakeFinder(), here ?? new FakeDevices(), problems ?? new FakeProblems()),
+            shell, new MemoryLog(), "NEW-PC");
+        return (model, shell);
+    }
+
     public static BackupDrive Usb(long free = 32 * GB, string format = "exFAT", string root = @"E:\") => new(root, "SANDISK", free, 64 * GB, format, true);
 
-    public static (BackupViewModel Model, FakeDrives Drives, FakeWriter Writer, FakeDialogs Dialogs, FakeShell Shell) Backup(bool dryRun = false, FakeExtras? extras = null)
+    public static (BackupViewModel Model, FakeDrives Drives, FakeWriter Writer, FakeDialogs Dialogs, FakeShell Shell) Backup(bool dryRun = false, FakeExtras? extras = null, FakeDevices? devices = null)
     {
         var drives = new FakeDrives();
         var writer = new FakeWriter();
@@ -204,7 +238,8 @@ internal static class Samples
                 drives,
                 new FakePrograms(),
                 writer,
-                extras ?? new FakeExtras()),
+                extras ?? new FakeExtras(),
+                devices ?? new FakeDevices()),
             new BackupEnvironment("KITCHEN-PC", "jo", null, TimeProvider.System),
             dialogs,
             shell,

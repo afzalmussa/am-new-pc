@@ -1,6 +1,7 @@
 using System.IO;
 using System.Collections.ObjectModel;
 using AMNewPC.Core.Backup;
+using AMNewPC.Core.Devices;
 using AMNewPC.Core.Extras;
 using AMNewPC.Core.Logging;
 using AMNewPC.Core.Platform;
@@ -22,7 +23,8 @@ public sealed record BackupServices(
     IDriveList Drives,
     IInstalledPrograms Programs,
     IBackupWriter Writer,
-    IExtrasFinder Extras);
+    IExtrasFinder Extras,
+    IDeviceReader Devices);
 
 public enum BackupScreen
 {
@@ -41,6 +43,8 @@ public sealed partial class BackupViewModel : ObservableObject
     private readonly IAppLog _log;
     private CancellationTokenSource? _stop;
     private IReadOnlyList<InstalledProgram>? _programs;
+    private IReadOnlyList<SavedPrinter>? _printers;
+    private IReadOnlyList<string>? _bluetooth;
 
     public BackupViewModel(BackupServices services, BackupEnvironment environment, IDialogService dialogs, IShell shell, IAppLog log, bool dryRun)
     {
@@ -176,8 +180,17 @@ public sealed partial class BackupViewModel : ObservableObject
             _programs = [];
         }
 
+        try
+        {
+            (_printers, _bluetooth) = await Task.Run(() => (_services.Devices.Printers(), _services.Devices.BluetoothDevices()));
+        }
+        catch (Exception ex)
+        {
+            _log.Error("Couldn't read the printers and Bluetooth devices.", ex);
+        }
+
         var apps = _programs.Count(p => p.Kind == ProgramKind.App);
-        ProgramsText = $"{BackupText.Count(apps, "program")} found. {BackupText.ProgramsNote}";
+        ProgramsText = $"{BackupText.Count(apps, "program")} found. {BackupText.ProgramsNote}{BackupText.DevicesNote(_printers?.Count ?? 0, _bluetooth?.Count ?? 0)}";
     }
 
     [RelayCommand]
@@ -292,7 +305,7 @@ public sealed partial class BackupViewModel : ObservableObject
         });
 
         var request = new BackupRequest(drive, scans, _programs ?? [], _environment.PcName, _environment.UserName,
-            _environment.Clock.GetLocalNow(), _environment.AppPath);
+            _environment.Clock.GetLocalNow(), _environment.AppPath, _printers, _bluetooth);
 
         BackupResult result;
         try

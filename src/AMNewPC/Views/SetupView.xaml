@@ -1,0 +1,108 @@
+<UserControl x:Class="AMNewPC.Views.SetupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:AMNewPC.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:SetupViewModel}">
+
+    <UserControl.Resources>
+        <DataTemplate x:Key="SetupItem" DataType="{x:Type vm:SetupItemViewModel}">
+            <StackPanel Margin="0,0,0,12">
+                <TextBlock Text="{Binding Name}" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Detail}" Visibility="{Binding HasDetail, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsDone}" Value="True">
+                                    <Setter Property="Foreground" Value="{StaticResource StatusGoodBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="32,28" Focusable="False">
+        <StackPanel MaxWidth="860" HorizontalAlignment="Left">
+            <TextBlock Text="Set up my PC" Style="{StaticResource HeadingText}" />
+            <TextBlock Style="{StaticResource BodyText}" Margin="0,10,0,20"
+                       Text="Printers, Bluetooth devices and drivers can't be copied like files, so here's how to set each one up on this PC. AM New PC opens the right part of Windows Settings for you. It doesn't change any settings itself." />
+
+            <Border Style="{StaticResource Card}" Visibility="{Binding IsLooking, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Style="{StaticResource BodyText}" Text="Having a look at this PC..." AutomationProperties.LiveSetting="Polite" />
+            </Border>
+
+            <StackPanel Visibility="{Binding IsReady, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding OldPcText}" Style="{StaticResource BodyText}" Margin="0,0,0,16" />
+
+                <!-- Printers -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Printers" Style="{StaticResource SubheadingText}" />
+                        <ItemsControl ItemsSource="{Binding Printers}" ItemTemplate="{StaticResource SetupItem}" Margin="0,12,0,0" Focusable="False" />
+                        <TextBlock Text="{Binding PrintersEmptyText}" Style="{StaticResource MutedText}" Margin="0,8,0,8"
+                                   Visibility="{Binding HasPrintersEmptyText, Converter={StaticResource BoolToVisibility}}" />
+                        <Button Content="Add printers" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,4,0,0"
+                                Command="{Binding OpenPrintersCommand}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Bluetooth -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Bluetooth devices" Style="{StaticResource SubheadingText}" />
+                        <ItemsControl ItemsSource="{Binding Bluetooth}" ItemTemplate="{StaticResource SetupItem}" Margin="0,12,0,0" Focusable="False" />
+                        <TextBlock Text="{Binding BluetoothEmptyText}" Style="{StaticResource MutedText}" Margin="0,8,0,8"
+                                   Visibility="{Binding HasBluetoothEmptyText, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBlock Text="{Binding BluetoothHelp}" Style="{StaticResource MutedText}" Margin="0,4,0,0" />
+                        <Button Content="Add Bluetooth device" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,0"
+                                Command="{Binding OpenBluetoothCommand}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Drivers -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Drivers" Style="{StaticResource SubheadingText}" />
+                        <TextBlock Text="{Binding DriversText}" Style="{StaticResource BodyText}" Margin="0,8,0,0" />
+                        <ItemsControl ItemsSource="{Binding DriverProblems}" ItemTemplate="{StaticResource SetupItem}" Margin="0,12,0,0" Focusable="False"
+                                      Visibility="{Binding HasDriverProblems, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBlock Text="{Binding DriverSteps}" Style="{StaticResource BodyText}" Margin="0,8,0,0" />
+                        <TextBlock Text="{Binding MakerText}" Style="{StaticResource BodyText}" Margin="0,12,0,0" />
+                        <TextBlock Text="{Binding DriverWarning}" Style="{StaticResource MutedText}" Margin="0,12,0,0" />
+                        <WrapPanel Margin="0,16,0,0">
+                            <Button Content="Windows Update" Style="{StaticResource PrimaryButton}" Margin="0,0,10,8" Command="{Binding OpenWindowsUpdateCommand}" />
+                            <Button Content="Optional updates" Style="{StaticResource SecondaryButton}" Margin="0,0,10,8" Command="{Binding OpenOptionalUpdatesCommand}" />
+                            <Button Content="Maker's support website" Style="{StaticResource SecondaryButton}" Margin="0,0,10,8" Command="{Binding OpenMakerSiteCommand}"
+                                    Visibility="{Binding HasMakerSite, Converter={StaticResource BoolToVisibility}}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Checklist -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Your new PC checklist" Style="{StaticResource SubheadingText}" />
+                        <TextBlock Style="{StaticResource MutedText}" Margin="0,8,0,12" Text="Tick things off as you go." />
+                        <ItemsControl ItemsSource="{Binding Checklist}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:ChecklistItemViewModel}">
+                                    <CheckBox Style="{StaticResource ChoiceCheckBox}" IsChecked="{Binding IsDone}" Margin="0,0,0,10"
+                                              AutomationProperties.Name="{Binding Text}">
+                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                                    </CheckBox>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Button Content="Look again" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Command="{Binding LookAgainCommand}" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

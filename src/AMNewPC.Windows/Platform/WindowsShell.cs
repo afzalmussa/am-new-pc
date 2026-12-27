@@ -19,6 +19,8 @@ public sealed class WindowsShell(IAppLog log) : IShell
         }
     }
 
+    public void OpenSettings(SettingsPage page) => Start(SettingsPages.Address(page), null);
+
     private void Start(string target, string? argument)
     {
         try

@@ -175,7 +175,7 @@ public sealed class UnpackViewModelTests : IDisposable
         await Backup("OLD-PC");
         var unpack = Model();
         await unpack.LoadAsync();
-        var main = new MainViewModel(_log, _shell, AMNewPC.Core.Configuration.AppOptions.Default, Samples.Backup().Model, unpack, Samples.Apps().Model);
+        var main = new MainViewModel(_log, _shell, AMNewPC.Core.Configuration.AppOptions.Default, Samples.Backup().Model, unpack, Samples.Apps().Model, Samples.Setup().Model);
 
         main.ChooseStartingTab("NEW-PC");
 
@@ -189,7 +189,7 @@ public sealed class UnpackViewModelTests : IDisposable
         await Backup("OLD-PC");
         var unpack = Model();
         await unpack.LoadAsync();
-        var main = new MainViewModel(_log, _shell, AMNewPC.Core.Configuration.AppOptions.Default, Samples.Backup().Model, unpack, Samples.Apps().Model);
+        var main = new MainViewModel(_log, _shell, AMNewPC.Core.Configuration.AppOptions.Default, Samples.Backup().Model, unpack, Samples.Apps().Model, Samples.Setup().Model);
 
         main.ChooseStartingTab("old-pc");
 
