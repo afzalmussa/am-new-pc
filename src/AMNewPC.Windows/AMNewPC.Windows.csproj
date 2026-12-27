@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Real Windows implementations of the service interfaces in AMNewPC.Core. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>AMNewPC.Windows</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AMNewPC.Core\AMNewPC.Core.csproj" />
+  </ItemGroup>
+
+</Project>
